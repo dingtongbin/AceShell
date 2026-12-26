@@ -1,9 +1,15 @@
 <script setup lang="ts">
 import { ref, watch, onMounted, defineComponent, h, computed } from 'vue'
-import { NModal, NButton, NInput, NCheckbox, NIcon, NEmpty, NScrollbar } from 'naive-ui'
 import { ChevronForwardOutline } from '@vicons/ionicons5'
 import { GetExportTree, ExportSessions } from '../../bindings/changeme/internal/services/sessionfileservice.js'
 import { useI18n } from 'vue-i18n'
+import FIcon from './fluent/FIcon.vue'
+import FCheckbox from './fluent/FCheckbox.vue'
+import FEmpty from './fluent/FEmpty.vue'
+import FInput from './fluent/FInput.vue'
+import FModal from './fluent/FModal.vue'
+import FButton from './fluent/FButton.vue'
+import FScrollbar from './fluent/FScrollbar.vue'
 
 interface TreeNode {
   name: string; path: string; isDir: boolean
@@ -135,19 +141,19 @@ const TreeRow = defineComponent({
         }, [
           n.isDir
             ? h('span', { class: 'chevron', style: { width: '14px', display: 'inline-flex' } }, [
-                h(NIcon, {
+                h(FIcon, {
                   size: 12,
                   component: ChevronForwardOutline,
                   class: ['chevron-arrow', { rotated: n.expanded }],
-                  style: 'color:#888'
+                  style: 'color:var(--icon-color)'
                 })
               ])
             : h('span', { style: { width: '14px', display: 'inline-block' } }),
           h('span', { onClick: (e: MouseEvent) => e.stopPropagation() }, [
-            h(NCheckbox, {
+            h(FCheckbox, {
               checked: !!n.checked,
               indeterminate: n.indeterminate,
-              onUpdateChecked: (v: boolean) => setChecked(n, v)
+              'onUpdate:checked': (v: boolean) => setChecked(n, v)
             })
           ]),
           h('span', { class: 'tree-name' }, n.name)
@@ -180,21 +186,21 @@ watch(() => props.show, (val) => { if (val) { password.value = ''; pwError.value
 </script>
 
 <template>
-  <n-modal :show="props.show" :title="t('exportDialog.title')" preset="dialog" :show-icon="false" :closable="false" :mask-closable="false" style="width: 720px; max-width: 94vw">
+  <FModal :show="props.show" :title="t('exportDialog.title')" width="720px" :closable="false" :mask-closable="false" @update:show="emit('update:show', $event)">
     <div class="export-body">
       <div class="export-left">
         <div class="export-left-title">{{ t('exportDialog.leftTitle') }}</div>
-        <n-scrollbar style="height: 320px" class="export-scroller">
+        <FScrollbar style="height: 320px" class="export-scroller">
           <div class="tree">
-            <div v-if="tree.length===0" style="padding:20px;text-align:center"><n-empty :description="t('exportDialog.noSessions')" size="small" /></div>
+            <div v-if="tree.length===0" style="padding:20px;text-align:center"><FEmpty :description="t('exportDialog.noSessions')" size="small" /></div>
             <TreeRow v-for="n in tree" :key="n.path" :node="n" :depth="0" />
           </div>
-        </n-scrollbar>
+        </FScrollbar>
       </div>
       <div class="export-right">
         <div class="form-group">
           <label class="form-label">{{ t('exportDialog.passwordLabel') }} <span style="color:var(--danger-color)">*</span>{{ t('exportDialog.passwordHint') }}</label>
-          <n-input v-model:value="password" type="password" show-password-on="click" :placeholder="t('exportDialog.passwordPlaceholder')" />
+          <FInput v-model:value="password" type="password" show-password-on="click" :placeholder="t('exportDialog.passwordPlaceholder')" />
         </div>
         <div class="right-hint">
           <span v-if="pwError" style="color:var(--danger-color);font-size:12px">{{ pwError }}</span>
@@ -203,12 +209,12 @@ watch(() => props.show, (val) => { if (val) { password.value = ''; pwError.value
           <span v-else style="color:var(--icon-color);font-size:12px">{{ t('exportDialog.strengthHint') }}</span>
         </div>
         <div class="right-actions">
-          <n-button @click="emit('update:show',false)">{{ t('common.cancel') }}</n-button>
-          <n-button type="primary" :loading="exporting" @click="doExport">{{ t('exportDialog.confirmExport') }}</n-button>
+          <FButton @click="emit('update:show',false)">{{ t('common.cancel') }}</FButton>
+          <FButton type="primary" :loading="exporting" @click="doExport">{{ t('exportDialog.confirmExport') }}</FButton>
         </div>
       </div>
     </div>
-  </n-modal>
+  </FModal>
 </template>
 
 <style scoped>
@@ -224,7 +230,7 @@ watch(() => props.show, (val) => { if (val) { password.value = ''; pwError.value
 .chevron { width: 14px; display: inline-flex; flex-shrink: 0; }
 .tree-name { font-size:13px;color:var(--text-color);overflow:hidden;text-overflow:ellipsis;white-space:nowrap }
 .rotated { transform:rotate(90deg) }
-/* h() 渲染的 NIcon 不注入 scopeId,需用 :deep 匹配其内部 svg */
+/* h() 渲染的 FIcon 不注入 scopeId,需用 :deep 匹配其内部元素 */
 :deep(.rotated) { transform: rotate(90deg); }
 :deep(.chevron-arrow) { transition: transform 0.15s ease; }
 .export-right { width: 260px; flex-shrink: 0; display: flex; flex-direction: column; }

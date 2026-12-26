@@ -1,11 +1,7 @@
 // 设计令牌单一来源: 全应用唯一允许定义颜色的地方。
-// theme.ts 由此派生 naive-ui GlobalThemeOverrides 与全局 CSS 变量;
-// 组件样式只允许引用令牌(CSS 变量),禁止新增硬编码色值。
-//
-// 强调色参数化: 默认 #0078d4 时,浅色模式精确复现历史值
-// (#005a9e/#0078d4/#00487f),深色模式补齐 naive-ui 品牌色覆盖
-// (修复深色下组件库回落绿色默认主色导致的蓝绿割裂)。
-import type { GlobalThemeOverrides } from 'naive-ui'
+// 应用壳层使用 buildCssVars 生成的 CSS 变量; Fluent UI 组件使用 buildFluentTheme
+// 派生的 Fluent Design Tokens(通过 setTheme 注入)。
+import { webDarkTheme, webLightTheme } from '@fluentui/tokens'
 
 /** 默认强调色(Fluent 蓝)。 */
 export const DEFAULT_ACCENT = '#0078d4'
@@ -59,274 +55,135 @@ export const SEMANTIC = {
   light: { success: '#1a7f37', warning: '#b45309', danger: '#d13438', info: '#0b6aaf' },
 } as const
 
-// ==================== naive-ui overrides ====================
+// ==================== Fluent 主题 ====================
 
-// 浅色组件覆盖(历史值,视觉零变化);主色族由 injectAccent 注入。
-const lightOverridesBase: GlobalThemeOverrides = {
-  common: {
-    primaryColor: '#005a9e',
-    primaryColorHover: '#0078d4',
-    primaryColorPressed: '#004078',
-    primaryColorSuppl: '#005a9e',
-    bodyColor: '#f7f7f7',
-    cardColor: '#ffffff',
-    modalColor: '#ffffff',
-    tableColor: '#ffffff',
-    inputColor: '#ffffff',
-    inputColorDisabled: '#f5f5f5',
-    actionColor: '#f7f7f7',
-    hoverColor: 'rgba(0,0,0,0.03)',
-    borderColor: '#e0e0e0',
-    dividerColor: '#e0e0e0',
-    textColor1: '#1a1a1a',
-    textColor2: '#333333',
-    textColor3: '#888888',
-    fontSize: '13px',
-    fontSizeSmall: '12px',
-    fontSizeTiny: '11px',
-    fontSizeMedium: '13px',
-    fontSizeLarge: '15px',
-  },
-  Button: {
-    textColor: '#333',
-    textColorHover: '#333',
-    textColorPrimary: '#fff',
-    border: '1px solid #d0d0d0',
-    borderHover: '1px solid #005a9e',
-    color: '#ffffff',
-    colorHover: '#f5f5f5',
-    colorPrimary: '#005a9e',
-    colorPrimaryHover: '#0078d4',
-    colorPrimaryPressed: '#004078',
-    rippleColor: '#005a9e',
-    borderRadius: '3px',
-  },
-  Input: {
-    color: '#ffffff',
-    colorFocus: '#ffffff',
-    border: '1px solid #d0d0d0',
-    borderFocus: '1px solid #005a9e',
-    textColor: '#1a1a1a',
-    placeholderColor: '#aaa',
-    borderRadius: '3px',
-  },
-  Select: {
-    menuColor: '#ffffff',
-    color: '#ffffff',
-    border: '1px solid #d0d0d0',
-    borderFocus: '1px solid #005a9e',
-  },
-  Switch: {
-    railColor: '#d0d0d0',
-    railColorActive: '#005a9e',
-  },
-  Checkbox: {
-    color: '#ffffff',
-    checkMarkColor: '#fff',
-    border: '1px solid #d0d0d0',
-  },
-  Tag: {
-    color: '#f0f0f0',
-    textColor: '#333',
-    border: '1px solid #d0d0d0',
-  },
-  Modal: { color: '#ffffff', textColor: '#1a1a1a' },
-  Dialog: { color: '#ffffff', textColor: '#1a1a1a' },
-  Card: { color: '#ffffff', borderColor: '#e8e8e8' },
-  Table: {
-    tdColor: '#ffffff',
-    thColor: '#fafafa',
-    tdColorStriped: '#f7f7f7',
-    borderColor: '#e8e8e8',
-    thTextColor: '#1a1a1a',
-    tdTextColor: '#1a1a1a',
-  },
-  Dropdown: {
-    menuColor: '#ffffff',
-    optionTextColor: '#1a1a1a',
-    optionTextColorHover: '#1a1a1a',
-    optionColorHover: 'rgba(0,0,0,0.03)',
-  },
-  Empty: { textColor: '#888' },
-  Message: { color: '#ffffff', textColor: '#1a1a1a' },
-  Notification: { color: '#ffffff', textColor: '#1a1a1a' },
-  Tooltip: { color: '#555', textColor: '#fff' },
-  Progress: { railColor: '#e8e8e8' },
-  Slider: { railColor: '#e8e8e8' },
-  DataTable: {
-    tdColor: '#ffffff',
-    thColor: '#fafafa',
-    borderColor: '#e8e8e8',
-    thTextColor: '#1a1a1a',
-    tdTextColor: '#1a1a1a',
-  },
-  Tree: {
-    nodeTextColor: '#1a1a1a',
-    nodeTextColorActive: '#1a1a1a',
-    arrowColor: '#888',
-  },
-}
+export type FluentThemeTokens = Record<string, string | number>
 
-// 深色组件覆盖(此前为 undefined → 组件库回落绿色默认主色,是蓝绿割裂的根源)。
-// 表面层对齐应用灰阶(#252526/#3c3c3c),主色族由 injectAccent 注入。
-const darkOverridesBase: GlobalThemeOverrides = {
-  common: {
-    primaryColor: '#0078d4',
-    primaryColorHover: '#1f88d9',
-    primaryColorPressed: '#0066b4',
-    primaryColorSuppl: '#0078d4',
-    bodyColor: '#252526',
-    cardColor: '#252526',
-    modalColor: '#252526',
-    popoverColor: '#2b2b2b',
-    tableColor: '#252526',
-    inputColor: '#303030',
-    inputColorDisabled: '#3a3a3a',
-    actionColor: '#2d2d2d',
-    hoverColor: 'rgba(255,255,255,0.06)',
-    borderColor: '#333333',
-    dividerColor: '#333333',
-    textColor1: '#d4d4d4',
-    textColor2: '#b8b8b8',
-    textColor3: '#8a8a8a',
-    fontSize: '13px',
-    fontSizeSmall: '12px',
-    fontSizeTiny: '11px',
-    fontSizeMedium: '13px',
-    fontSizeLarge: '15px',
-  },
-  Button: {
-    textColor: '#d4d4d4',
-    textColorHover: '#ffffff',
-    textColorPrimary: '#fff',
-    border: '1px solid #333333',
-    borderHover: '1px solid #1f88d9',
-    color: '#3c3c3c',
-    colorHover: '#454545',
-    colorPrimary: '#0078d4',
-    colorPrimaryHover: '#1f88d9',
-    colorPrimaryPressed: '#0066b4',
-    rippleColor: '#0078d4',
-    borderRadius: '3px',
-  },
-  Input: {
-    color: '#303030',
-    colorFocus: '#303030',
-    border: '1px solid #333333',
-    borderFocus: '1px solid #1f88d9',
-    textColor: '#d4d4d4',
-    placeholderColor: '#6e6e6e',
-    borderRadius: '3px',
-  },
-  Select: {
-    menuColor: '#2b2b2b',
-    color: '#303030',
-    border: '1px solid #333333',
-    borderFocus: '1px solid #1f88d9',
-  },
-  Switch: {
-    railColor: '#3c3c3c',
-    railColorActive: '#0078d4',
-  },
-  Checkbox: {
-    color: '#303030',
-    checkMarkColor: '#fff',
-    border: '1px solid #3d3d3d',
-  },
-  Tag: {
-    color: '#333333',
-    textColor: '#d4d4d4',
-    border: '1px solid #333333',
-  },
-  Modal: { color: '#252526', textColor: '#d4d4d4' },
-  Dialog: { color: '#252526', textColor: '#d4d4d4' },
-  Card: { color: '#2b2b2b', borderColor: '#333333' },
-  Table: {
-    tdColor: '#252526',
-    thColor: '#2d2d2d',
-    tdColorStriped: '#2b2b2b',
-    borderColor: '#333333',
-    thTextColor: '#d4d4d4',
-    tdTextColor: '#d4d4d4',
-  },
-  Dropdown: {
-    menuColor: '#2b2b2b',
-    optionTextColor: '#d4d4d4',
-    optionTextColorHover: '#ffffff',
-    optionColorHover: 'rgba(255,255,255,0.06)',
-  },
-  Empty: { textColor: '#8a8a8a' },
-  Message: { color: '#2b2b2b', textColor: '#d4d4d4' },
-  Notification: { color: '#2b2b2b', textColor: '#d4d4d4' },
-  Tooltip: { color: '#3a3a3a', textColor: '#d4d4d4' },
-  Progress: { railColor: '#3c3c3c' },
-  Slider: { railColor: '#3c3c3c' },
-  DataTable: {
-    tdColor: '#252526',
-    thColor: '#2d2d2d',
-    borderColor: '#333333',
-    thTextColor: '#d4d4d4',
-    tdTextColor: '#d4d4d4',
-  },
-  Tree: {
-    nodeTextColor: '#d4d4d4',
-    nodeTextColorActive: '#ffffff',
-    arrowColor: '#8a8a8a',
-  },
-}
-
-/** 把强调色注入覆盖表(替换主色族的全部出现点)。 */
-function injectAccent(base: GlobalThemeOverrides, accent: string): GlobalThemeOverrides {
+/**
+ * 基于官方 webLightTheme / webDarkTheme 派生主题:
+ * - 强调色覆盖品牌族 token;
+ * - 中性表面/文字/描边对齐应用既有灰阶,保证壳层与 Fluent 组件观感统一。
+ */
+export function buildFluentTheme(isDark: boolean, accent: string): FluentThemeTokens {
+  const base = (isDark ? webDarkTheme : webLightTheme) as FluentThemeTokens
   const hover = tint(accent, 0.12)
   const pressed = shade(accent, 0.85)
-  const o: GlobalThemeOverrides = JSON.parse(JSON.stringify(base))
-  const common = o.common as Record<string, string>
-  common.primaryColor = accent
-  common.primaryColorHover = hover
-  common.primaryColorPressed = pressed
-  common.primaryColorSuppl = accent
-  const btn = o.Button as Record<string, string>
-  btn.colorPrimary = accent
-  btn.colorPrimaryHover = hover
-  btn.colorPrimaryPressed = pressed
-  btn.borderHover = `1px solid ${hover}`
-  btn.rippleColor = accent
-  const input = o.Input as Record<string, string>
-  input.borderFocus = `1px solid ${hover}`
-  const select = o.Select as Record<string, string>
-  select.borderFocus = `1px solid ${hover}`
-  const sw = o.Switch as Record<string, string>
-  sw.railColorActive = accent
-  return o
-}
-
-/** 浅色模式 naive-ui 覆盖(强调色参数化)。 */
-export function lightOverrides(accent: string): GlobalThemeOverrides {
-  // 浅色历史值: primary=shade(accent,0.75)=#005a9e、hover=accent、pressed=shade(accent,0.6)≈#004078。
-  const o = injectAccent(lightOverridesBase, accent)
-  const common = o.common as Record<string, string>
-  common.primaryColor = shade(accent, 0.75)
-  common.primaryColorHover = accent
-  common.primaryColorPressed = shade(accent, 0.6)
-  common.primaryColorSuppl = shade(accent, 0.75)
-  const btn = o.Button as Record<string, string>
-  btn.colorPrimary = shade(accent, 0.75)
-  btn.colorPrimaryHover = accent
-  btn.colorPrimaryPressed = shade(accent, 0.6)
-  btn.borderHover = `1px solid ${accent}`
-  btn.rippleColor = shade(accent, 0.75)
-  const input = o.Input as Record<string, string>
-  input.borderFocus = `1px solid ${accent}`
-  const select = o.Select as Record<string, string>
-  select.borderFocus = `1px solid ${accent}`
-  const sw = o.Switch as Record<string, string>
-  sw.railColorActive = shade(accent, 0.75)
-  return o
-}
-
-/** 深色模式 naive-ui 覆盖(强调色参数化)。 */
-export function darkOverrides(accent: string): GlobalThemeOverrides {
-  return injectAccent(darkOverridesBase, accent)
+  const selected = shade(accent, 0.92)
+  const brand = accent
+  const fg = isDark
+    ? { fg1: '#e8e8e8', fg2: '#d2d2d2', fg3: '#a8a8a8', fg4: '#909090', disabled: '#7e7e7e' }
+    : { fg1: '#1a1a1a', fg2: '#333333', fg3: '#595959', fg4: '#737373', disabled: '#9a9a9a' }
+  const surfaces = isDark
+    ? {
+        bg1: '#252526', bg1Hover: '#333333', bg1Pressed: '#3c3c3c', bg1Selected: '#3a3a3a',
+        bg2: '#2b2b2b', bg2Hover: '#333333', bg2Pressed: '#3a3a3a',
+        bg3: '#303030', bg3Hover: '#3a3a3a', bg3Pressed: '#444444',
+        bg4: '#3c3c3c', bg5: '#333333', bg6: '#2d2d2d', bgDisabled: '#3a3a3a',
+        stroke1: '#3c3c3c', stroke1Hover: '#4a4a4a', stroke1Pressed: '#555555',
+        stroke2: '#333333', stroke3: '#2d2d2d',
+        strokeAccessible: '#6e6e6e', strokeAccessibleHover: '#888888', strokeAccessiblePressed: '#9a9a9a',
+        strokeDisabled: '#3a3a3a', overlay: 'rgba(0,0,0,0.5)',
+        subtleHover: 'rgba(255,255,255,0.06)', subtlePressed: 'rgba(255,255,255,0.10)', subtleSelected: 'rgba(255,255,255,0.08)',
+      }
+    : {
+        bg1: '#ffffff', bg1Hover: '#f5f5f5', bg1Pressed: '#ebebeb', bg1Selected: '#e8f2fb',
+        bg2: '#f7f7f7', bg2Hover: '#efefef', bg2Pressed: '#e6e6e6',
+        bg3: '#efefef', bg3Hover: '#e6e6e6', bg3Pressed: '#dddddd',
+        bg4: '#e1e1e1', bg5: '#d9d9d9', bg6: '#f0f0f0', bgDisabled: '#f5f5f5',
+        stroke1: '#d0d0d0', stroke1Hover: '#b8b8b8', stroke1Pressed: '#a0a0a0',
+        stroke2: '#e0e0e0', stroke3: '#eeeeee',
+        strokeAccessible: '#888888', strokeAccessibleHover: '#666666', strokeAccessiblePressed: '#555555',
+        strokeDisabled: '#e0e0e0', overlay: 'rgba(0,0,0,0.3)',
+        subtleHover: 'rgba(0,0,0,0.04)', subtlePressed: 'rgba(0,0,0,0.08)', subtleSelected: 'rgba(0,0,0,0.06)',
+      }
+  return {
+    ...base,
+    // Brand / compound brand tokens
+    colorBrandBackground: brand,
+    colorBrandBackgroundHover: hover,
+    colorBrandBackgroundPressed: pressed,
+    colorBrandBackgroundSelected: selected,
+    colorBrandBackground2: isDark ? shade(accent, 0.35) : tint(accent, 0.86),
+    colorBrandBackground2Hover: isDark ? shade(accent, 0.45) : tint(accent, 0.78),
+    colorBrandBackground2Pressed: isDark ? shade(accent, 0.3) : tint(accent, 0.7),
+    colorCompoundBrandBackground: brand,
+    colorCompoundBrandBackgroundHover: hover,
+    colorCompoundBrandBackgroundPressed: pressed,
+    colorCompoundBrandForeground1: brand,
+    colorCompoundBrandForeground1Hover: hover,
+    colorCompoundBrandForeground1Pressed: pressed,
+    colorCompoundBrandStroke: brand,
+    colorCompoundBrandStrokeHover: hover,
+    colorCompoundBrandStrokePressed: pressed,
+    colorBrandForeground1: brand,
+    colorBrandForeground2: hover,
+    colorBrandForeground2Hover: hover,
+    colorBrandForeground2Pressed: pressed,
+    colorBrandForegroundLink: brand,
+    colorBrandForegroundLinkHover: hover,
+    colorBrandForegroundLinkPressed: pressed,
+    colorBrandForegroundLinkSelected: selected,
+    colorBrandStroke1: brand,
+    colorBrandStroke2: isDark ? shade(accent, 0.55) : tint(accent, 0.55),
+    colorBrandStroke2Hover: hover,
+    colorBrandStroke2Pressed: pressed,
+    colorNeutralForeground2BrandHover: brand,
+    colorNeutralForeground2BrandPressed: pressed,
+    colorNeutralForeground2BrandSelected: selected,
+    colorNeutralForeground3BrandHover: brand,
+    colorNeutralForeground3BrandPressed: pressed,
+    colorNeutralForeground3BrandSelected: selected,
+    // Neutral foreground tokens
+    colorNeutralForeground1: fg.fg1,
+    colorNeutralForeground1Hover: isDark ? '#ffffff' : '#000000',
+    colorNeutralForeground1Pressed: isDark ? '#d8d8d8' : '#000000',
+    colorNeutralForeground1Selected: isDark ? '#ffffff' : '#000000',
+    colorNeutralForeground2: fg.fg2,
+    colorNeutralForeground2Hover: isDark ? '#f2f2f2' : '#1a1a1a',
+    colorNeutralForeground2Pressed: isDark ? '#ffffff' : '#000000',
+    colorNeutralForeground2Selected: isDark ? '#f2f2f2' : '#1a1a1a',
+    colorNeutralForeground3: fg.fg3,
+    colorNeutralForeground3Hover: isDark ? '#cccccc' : '#333333',
+    colorNeutralForeground3Pressed: isDark ? '#e0e0e0' : '#1a1a1a',
+    colorNeutralForeground3Selected: isDark ? '#cccccc' : '#333333',
+    colorNeutralForeground4: fg.fg4,
+    colorNeutralForegroundDisabled: fg.disabled,
+    colorNeutralForegroundOnBrand: '#ffffff',
+    // Neutral surfaces
+    colorNeutralBackground1: surfaces.bg1,
+    colorNeutralBackground1Hover: surfaces.bg1Hover,
+    colorNeutralBackground1Pressed: surfaces.bg1Pressed,
+    colorNeutralBackground1Selected: surfaces.bg1Selected,
+    colorNeutralBackground2: surfaces.bg2,
+    colorNeutralBackground2Hover: surfaces.bg2Hover,
+    colorNeutralBackground2Pressed: surfaces.bg2Pressed,
+    colorNeutralBackground3: surfaces.bg3,
+    colorNeutralBackground3Hover: surfaces.bg3Hover,
+    colorNeutralBackground3Pressed: surfaces.bg3Pressed,
+    colorNeutralBackground4: surfaces.bg4,
+    colorNeutralBackground5: surfaces.bg5,
+    colorNeutralBackground6: surfaces.bg6,
+    colorNeutralBackgroundDisabled: surfaces.bgDisabled,
+    colorSubtleBackgroundHover: surfaces.subtleHover,
+    colorSubtleBackgroundPressed: surfaces.subtlePressed,
+    colorSubtleBackgroundSelected: surfaces.subtleSelected,
+    colorSubtleBackgroundLightAlphaHover: surfaces.subtleHover,
+    colorSubtleBackgroundLightAlphaPressed: surfaces.subtlePressed,
+    colorSubtleBackgroundLightAlphaSelected: surfaces.subtleSelected,
+    // Neutral strokes
+    colorNeutralStroke1: surfaces.stroke1,
+    colorNeutralStroke1Hover: surfaces.stroke1Hover,
+    colorNeutralStroke1Pressed: surfaces.stroke1Pressed,
+    colorNeutralStroke1Selected: brand,
+    colorNeutralStroke2: surfaces.stroke2,
+    colorNeutralStroke3: surfaces.stroke3,
+    colorNeutralStrokeAccessible: surfaces.strokeAccessible,
+    colorNeutralStrokeAccessibleHover: surfaces.strokeAccessibleHover,
+    colorNeutralStrokeAccessiblePressed: surfaces.strokeAccessiblePressed,
+    colorNeutralStrokeAccessibleSelected: brand,
+    colorNeutralStrokeDisabled: surfaces.strokeDisabled,
+    colorBackgroundOverlay: surfaces.overlay,
+  }
 }
 
 // ==================== CSS 变量 ====================
@@ -352,18 +209,23 @@ export function buildCssVars(isDark: boolean, a: number, accent: string): Record
         '--sidebar-bg': `rgba(32,32,32,${a})`,
         '--sidebar-shadow': '#3c3c3c',
         '--body-bg': `rgba(38,38,38,${a})`,
-        '--text-color': '#d4d4d4',
-        '--icon-color': '#6e6e6e',
-        '--icon-hover': '#c5c5c5',
+        '--text-color': '#e6e6e6',
+        '--text-color-2': '#cccccc',
+        '--text-color-3': '#a8a8a8',
+        '--text-secondary': '#c2c2c2',
+        '--text-color-dim': '#a8a8a8',
+        '--icon-color': '#a8a8a8',
+        '--icon-hover': '#f0f0f0',
         '--toolbar-bg': `rgba(52,52,52,${a})`,
         '--card-bg': `rgba(44,44,44,${a})`,
         '--panel-bg': '#252526',
         '--border-color': '#3c3c3c',
         '--active-color': '#ffffff',
-        '--hover-bg': 'rgba(255,255,255,0.05)',
-        '--close-hover-bg': 'rgba(255,255,255,0.1)',
+        '--hover-bg': 'rgba(255,255,255,0.07)',
+        '--close-hover-bg': 'rgba(255,255,255,0.12)',
         '--tab-active-bg': `rgba(22,22,22,${a})`,
-        '--tab-inactive-bg': `rgba(44,44,44,${a})`,
+        '--tab-inactive-bg': `rgba(62,62,62,${a})`,
+        '--tab-hover-bg': `rgba(78,78,78,${a})`,
         '--term-bg': `rgba(22,22,22,${a})`,
         '--primary-color': accent,
         '--primary-hover': tint(accent, 0.12),
@@ -379,17 +241,22 @@ export function buildCssVars(isDark: boolean, a: number, accent: string): Record
         '--sidebar-shadow': '#d9d9d9',
         '--body-bg': '#f7f7f7',
         '--text-color': '#1a1a1a',
-        '--icon-color': '#999999',
-        '--icon-hover': '#555555',
+        '--text-color-2': '#3d3d3d',
+        '--text-color-3': '#5c5c5c',
+        '--text-secondary': '#4a4a4a',
+        '--text-color-dim': '#5c5c5c',
+        '--icon-color': '#666666',
+        '--icon-hover': '#333333',
         '--toolbar-bg': '#e1e1e1',
         '--card-bg': '#ffffff',
         '--panel-bg': '#ffffff',
         '--border-color': '#e0e0e0',
         '--active-color': '#000000',
-        '--hover-bg': 'rgba(0,0,0,0.03)',
-        '--close-hover-bg': 'rgba(0,0,0,0.06)',
+        '--hover-bg': 'rgba(0,0,0,0.05)',
+        '--close-hover-bg': 'rgba(0,0,0,0.08)',
         '--tab-active-bg': '#ffffff',
-        '--tab-inactive-bg': '#d9d9d9',
+        '--tab-inactive-bg': '#e2e2e2',
+        '--tab-hover-bg': '#d4d4d4',
         '--term-bg': `rgba(245,245,245,${a})`,
         '--primary-color': shade(accent, 0.75),
         '--primary-hover': accent,

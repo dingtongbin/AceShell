@@ -1,9 +1,17 @@
 <script setup lang="ts">
-import { ref, computed, nextTick, onMounted, onBeforeUnmount, watch, h, inject } from 'vue'
+import { ref, computed, nextTick, onMounted, onBeforeUnmount, watch, inject } from 'vue'
 import type { Terminal } from '@xterm/xterm'
 import type { FitAddon } from '@xterm/addon-fit'
-import { NIcon, NEmpty, NButton, NDropdown, NModal, NCheckbox, NSelect, useMessage } from 'naive-ui'
-import type { DropdownOption } from 'naive-ui'
+import { useMessage } from '../composables/useMessage'
+import FIcon from './fluent/FIcon.vue'
+import FEmpty from './fluent/FEmpty.vue'
+import FButton from './fluent/FButton.vue'
+import FMenu from './fluent/FMenu.vue'
+import FContextMenu from './fluent/FContextMenu.vue'
+import FModal from './fluent/FModal.vue'
+import FCheckbox from './fluent/FCheckbox.vue'
+import FSelect from './fluent/FSelect.vue'
+import type { FMenuItem } from './fluent/types'
 import { CloseOutline, TerminalOutline, RadioOutline, ChevronDownOutline, ChevronBackOutline, ChevronForwardOutline, FolderOpenOutline, RefreshOutline, OpenOutline, ServerOutline, GlobeOutline, HardwareChipOutline, AddOutline, CopyOutline, ClipboardOutline } from '@vicons/ionicons5'
 import { ConnectToSession, ConnectToSessionWithCreds, LoadSession, SetNoConfirmClose } from '../../bindings/changeme/internal/services/sessionfileservice.js'
 import { GetConfig } from '../../bindings/changeme/internal/services/configservice.js'
@@ -139,7 +147,7 @@ const scriptEditorEl = ref<HTMLElement | null>(null)
 let scriptEditorView: EditorView | null = null
 const tabCtxX = ref(0)
 const tabCtxY = ref(0)
-const tabCtxOptions = ref<DropdownOption[]>([])
+const tabCtxOptions = ref<FMenuItem[]>([])
 const tabCtxTarget = ref<Tab | null>(null)
 
 // 连接认证流程(SSH 指纹/凭证、SFTP、HTTP、串口):状态与函数集中在 useSessionAuth
@@ -454,29 +462,29 @@ function openTabContextMenu(e: MouseEvent, tab: Tab) {
   tabCtxShow.value = true
 }
 
-function getTabContextMenu(tab: Tab): DropdownOption[] {
-  const items: DropdownOption[] = []
+function getTabContextMenu(tab: Tab): FMenuItem[] {
+  const items: FMenuItem[] = []
   if (tab.kind === 'component' || tab.kind === 'vnc') {
-    items.push({ label: t('tabPane.closeTab'), key: 'close', icon: () => h(NIcon, { size: 14 }, { default: () => h(CloseOutline) }) })
+    items.push({ label: t('tabPane.closeTab'), key: 'close', icon: CloseOutline })
     return items
   }
   if (tab.protocol === 'ssh' && tab.status === 'connected') {
-    items.push({ label: t('tabPane.openSftp'), key: 'sftp', icon: () => h(NIcon, { size: 14 }, { default: () => h(FolderOpenOutline) }) })
+    items.push({ label: t('tabPane.openSftp'), key: 'sftp', icon: FolderOpenOutline })
     items.push({ type: 'divider', key: 'd1' })
   }
-  items.push({ label: t('tabPane.reconnect'), key: 'reconnect', icon: () => h(NIcon, { size: 14 }, { default: () => h(RefreshOutline) }) })
-  items.push({ label: t('tabPane.reopenInNewTab'), key: 'new-tab', icon: () => h(NIcon, { size: 14 }, { default: () => h(OpenOutline) }) })
+  items.push({ label: t('tabPane.reconnect'), key: 'reconnect', icon: RefreshOutline })
+  items.push({ label: t('tabPane.reopenInNewTab'), key: 'new-tab', icon: OpenOutline })
   if (!props.isVertical) {
     items.push({ type: 'divider', key: 'd2' })
-    items.push({ label: t('tabPane.splitRight'), key: 'split-right', icon: () => h(NIcon, { size: 14 }, { default: () => h(ChevronForwardOutline) }) })
-    items.push({ label: t('tabPane.splitDown'), key: 'split-down', icon: () => h(NIcon, { size: 14 }, { default: () => h(ChevronDownOutline) }) })
+    items.push({ label: t('tabPane.splitRight'), key: 'split-right', icon: ChevronForwardOutline })
+    items.push({ label: t('tabPane.splitDown'), key: 'split-down', icon: ChevronDownOutline })
   }
   if (tab.status === 'connected' || tab.status === 'connecting') {
     items.push({ type: 'divider', key: 'd3' })
-    items.push({ label: t('tabPane.disconnectConn'), key: 'disconnect', icon: () => h(NIcon, { size: 14 }, { default: () => h(CloseOutline) }) })
+    items.push({ label: t('tabPane.disconnectConn'), key: 'disconnect', icon: CloseOutline })
   }
   items.push({ type: 'divider', key: 'd4' })
-  items.push({ label: t('tabPane.closeTab'), key: 'close', icon: () => h(NIcon, { size: 14 }, { default: () => h(CloseOutline) }) })
+  items.push({ label: t('tabPane.closeTab'), key: 'close', icon: CloseOutline })
   return items
 }
 
@@ -665,7 +673,7 @@ async function reconnectTab(tab: Tab) {
   }
 }
 
-const tabMenuOptions = computed<DropdownOption[]>(() => [
+const tabMenuOptions = computed<FMenuItem[]>(() => [
   { label: t('tabPane.reconnectDisconnected'), key: 'reconnectDisconnected' },
   { label: t('tabPane.reconnectAll'), key: 'reconnectAll' },
   { type: 'divider', key: 'd1' },
@@ -1219,9 +1227,9 @@ const dropZoneLabel = computed(() => {
   <div class="tab-pane" :class="{ 'vertical-tabs': isVertical }">
     <div v-if="isVertical" class="v-tabs-panel" :style="{ width: verticalWidth + 'px' }">
       <div class="v-tabs-header">
-        <n-dropdown trigger="click" :options="tabMenuOptions" @select="handleTabMenu" placement="bottom-start">
-          <n-icon :size="14" :component="ChevronDownOutline" class="v-tabs-menu-icon" />
-        </n-dropdown>
+        <FMenu :options="tabMenuOptions" @select="handleTabMenu">
+          <FIcon :size="14" :component="ChevronDownOutline" class="v-tabs-menu-icon" />
+        </FMenu>
       </div>
       <div ref="tabsContainerRef" class="v-tabs-list" @wheel="onTabsWheel" @scroll="onTabsScroll" @dragover="onTabsContainerDragOver" @dragleave="onTabsDragLeave" @drop="onTabsContainerDrop">
         <template v-for="(tab, idx) in pane.tabs" :key="tab.id">
@@ -1234,9 +1242,9 @@ const dropZoneLabel = computed(() => {
             <span v-if="tab.kind === 'terminal'" class="tab-status" :style="{ background: gStatus(tab.status) }"></span>
             <span v-if="tab.kind === 'component'" class="tab-file-state" :class="{ dirty: tab.dirty }"></span>
             <img v-if="tab.iconUrl" class="tab-icon-img" :src="tab.iconUrl" alt="" />
-            <n-icon v-else :size="13" :component="tab.icon ?? gIcon(tab.protocol)" :style="{ color: tab.color ?? gColor(tab.protocol) }" />
+            <FIcon v-else :size="13" :component="tab.icon ?? gIcon(tab.protocol)" :style="{ color: tab.color ?? gColor(tab.protocol) }" />
             <span class="tab-title">{{ tab.title }}</span>
-            <n-icon :size="12" :component="CloseOutline" class="tab-close" @click.stop="handleCloseTab(tab)" />
+            <FIcon :size="12" :component="CloseOutline" class="tab-close" @click.stop="handleCloseTab(tab)" />
           </div>
         </template>
         <div class="tab-insert-mark v" :class="{ active: insertIdx === pane.tabs.length }">
@@ -1250,19 +1258,19 @@ const dropZoneLabel = computed(() => {
       <div ref="termSheetRef" class="term-sheet">
         <div v-if="showWelcomePaneId === pane.id" class="welcome-overlay">
           <div class="welcome-content">
-            <div class="welcome-logo"><n-icon :size="36" :component="TerminalOutline" /></div>
+            <div class="welcome-logo"><FIcon :size="36" :component="TerminalOutline" /></div>
             <h2>AceShell</h2>
             <p class="welcome-desc">{{ t('tabPane.welcomeDesc') }}</p>
             <div class="welcome-shortcuts">
-              <div class="shortcut-item" @click="emitWelcome('new-ssh')"><n-icon :size="16" :component="ServerOutline" class="shortcut-icon" /><span class="shortcut-key">SSH</span><span>{{ t('tabPane.newSshConn') }}</span></div>
-              <div class="shortcut-item" @click="emitWelcome('new-telnet')"><n-icon :size="16" :component="GlobeOutline" class="shortcut-icon" /><span class="shortcut-key">Telnet</span><span>{{ t('tabPane.newTelnetConn') }}</span></div>
-              <div class="shortcut-item" @click="emitWelcome('new-serial')"><n-icon :size="16" :component="HardwareChipOutline" class="shortcut-icon" /><span class="shortcut-key">{{ t('tabPane.serial') }}</span><span>{{ t('tabPane.newSerialConn') }}</span></div>
+              <div class="shortcut-item" @click="emitWelcome('new-ssh')"><FIcon :size="16" :component="ServerOutline" class="shortcut-icon" /><span class="shortcut-key">SSH</span><span>{{ t('tabPane.newSshConn') }}</span></div>
+              <div class="shortcut-item" @click="emitWelcome('new-telnet')"><FIcon :size="16" :component="GlobeOutline" class="shortcut-icon" /><span class="shortcut-key">Telnet</span><span>{{ t('tabPane.newTelnetConn') }}</span></div>
+              <div class="shortcut-item" @click="emitWelcome('new-serial')"><FIcon :size="16" :component="HardwareChipOutline" class="shortcut-icon" /><span class="shortcut-key">{{ t('tabPane.serial') }}</span><span>{{ t('tabPane.newSerialConn') }}</span></div>
             </div>
           </div>
         </div>
         <div v-if="!isVertical && pane.tabs.length > 0" class="h-tabs-bar">
           <div class="scroll-arrow" :class="{ disabled: !canScrollLeft }" @click="scrollTabs(-1)">
-            <n-icon :size="14" :component="ChevronBackOutline" />
+            <FIcon :size="14" :component="ChevronBackOutline" />
           </div>
           <div ref="tabsContainerRef" class="h-tabs-container" @wheel="onTabsWheel" @scroll="onTabsScroll" @dragover="onTabsContainerDragOver" @dragleave="onTabsDragLeave" @drop="onTabsContainerDrop">
             <template v-for="(tab, idx) in pane.tabs" :key="tab.id">
@@ -1275,9 +1283,9 @@ const dropZoneLabel = computed(() => {
                 <span v-if="tab.kind === 'terminal'" class="tab-status" :style="{ background: gStatus(tab.status) }"></span>
                 <span v-if="tab.kind === 'component'" class="tab-file-state" :class="{ dirty: tab.dirty }"></span>
                 <img v-if="tab.iconUrl" class="tab-icon-img" :src="tab.iconUrl" alt="" />
-                <n-icon v-else :size="13" :component="tab.icon ?? gIcon(tab.protocol)" :style="{ color: tab.color ?? gColor(tab.protocol) }" />
+                <FIcon v-else :size="13" :component="tab.icon ?? gIcon(tab.protocol)" :style="{ color: tab.color ?? gColor(tab.protocol) }" />
                 <span class="tab-title">{{ tab.title }}</span>
-                <n-icon :size="14" :component="CloseOutline" class="tab-close" @click.stop="handleCloseTab(tab)" />
+                <FIcon :size="14" :component="CloseOutline" class="tab-close" @click.stop="handleCloseTab(tab)" />
               </div>
             </template>
             <div class="tab-insert-mark" :class="{ active: insertIdx === pane.tabs.length }">
@@ -1285,32 +1293,32 @@ const dropZoneLabel = computed(() => {
             </div>
           </div>
           <div class="scroll-arrow" :class="{ disabled: !canScrollRight }" @click="scrollTabs(1)">
-            <n-icon :size="14" :component="ChevronForwardOutline" />
+            <FIcon :size="14" :component="ChevronForwardOutline" />
           </div>
           <div class="tab-menu-btn">
-            <n-dropdown trigger="click" :options="tabMenuOptions" @select="handleTabMenu" placement="bottom-end">
-              <n-icon :size="16" :component="ChevronDownOutline" class="tab-menu-icon" />
-            </n-dropdown>
+            <FMenu :options="tabMenuOptions" @select="handleTabMenu">
+              <FIcon :size="16" :component="ChevronDownOutline" class="tab-menu-icon" />
+            </FMenu>
           </div>
         </div>
         <div class="term-wrapper">
           <div v-if="showToolbar && activeTab && activeTab.kind === 'terminal'" class="tab-toolbar">
             <div class="toolbar-btns">
               <div class="toolbar-icon-btn" :title="t('tabPane.copySelection')" @click="copySelection()">
-                <n-icon :size="15" :component="CopyOutline" />
+                <FIcon :size="15" :component="CopyOutline" />
               </div>
               <div class="toolbar-icon-btn" :title="t('tabPane.pasteToTerminal')" @click="pasteClipboard()">
-                <n-icon :size="15" :component="ClipboardOutline" />
+                <FIcon :size="15" :component="ClipboardOutline" />
               </div>
-              <n-button v-if="activeTab.protocol === 'ssh'" size="tiny" :disabled="activeTab.status !== 'connected'" @click="openSftp(activeTab)" :title="t('tabPane.openSftp')">SFTP</n-button>
-              <n-button size="tiny" @click="openScriptDialog(activeTab)" :title="t('tabPane.execScript')">{{ t('tabPane.execScript') }}</n-button>
-              <n-button size="tiny" @click="exportLog(activeTab)" :title="t('tabPane.exportLog')">{{ t('tabPane.exportLog') }}</n-button>
-              <n-button size="tiny" @click="clearScrollback(activeTab)" :title="t('tabPane.clearScrollback')">{{ t('tabPane.clearScrollback') }}</n-button>
-              <n-button size="tiny" @click="clearScreen(activeTab)" :title="t('tabPane.clearScreen')">{{ t('tabPane.clearScreen') }}</n-button>
+              <FButton v-if="activeTab.protocol === 'ssh'" size="tiny" :disabled="activeTab.status !== 'connected'" @click="openSftp(activeTab)" :title="t('tabPane.openSftp')">SFTP</FButton>
+              <FButton size="tiny" @click="openScriptDialog(activeTab)" :title="t('tabPane.execScript')">{{ t('tabPane.execScript') }}</FButton>
+              <FButton size="tiny" @click="exportLog(activeTab)" :title="t('tabPane.exportLog')">{{ t('tabPane.exportLog') }}</FButton>
+              <FButton size="tiny" @click="clearScrollback(activeTab)" :title="t('tabPane.clearScrollback')">{{ t('tabPane.clearScrollback') }}</FButton>
+              <FButton size="tiny" @click="clearScreen(activeTab)" :title="t('tabPane.clearScreen')">{{ t('tabPane.clearScreen') }}</FButton>
             </div>
           </div>
           <div class="term-area" @mousedown="onTermAreaMousedown" @dragover="onTermAreaDragOver" @dragleave="onTermAreaDragLeave" @drop="onTermAreaDrop">
-            <div v-if="pane.tabs.length === 0 && showWelcomePaneId !== pane.id" class="term-placeholder"><n-empty :description="t('tabPane.selectSessionHint')" size="small" /></div>
+            <div v-if="pane.tabs.length === 0 && showWelcomePaneId !== pane.id" class="term-placeholder"><FEmpty :description="t('tabPane.selectSessionHint')" size="small" /></div>
             <template v-for="tab in pane.tabs" :key="tab.id">
               <div v-if="tab.kind === 'component' || tab.kind === 'vnc'" class="term-container" :class="{ visible: pane.activeTabId === tab.id }">
                 <div class="tab-content-host">
@@ -1327,61 +1335,61 @@ const dropZoneLabel = computed(() => {
       </div>
     </div>
 
-    <n-modal v-model:show="showCloseConfirm" :title="t('tabPane.closeConfirmTitle')" preset="dialog" :show-icon="false" :mask-closable="false" style="width: 400px">
+    <FModal v-model:show="showCloseConfirm" :title="t('tabPane.closeConfirmTitle')" width="400px" :mask-closable="false">
       <div>{{ t('tabPane.closeConfirmMsg') }}</div>
-      <n-checkbox v-if="confirmTab?.sessionPath" v-model:checked="confirmNoAsk" style="margin-top: 16px">{{ t('tabPane.dontAskAgain') }}</n-checkbox>
+      <FCheckbox v-if="confirmTab?.sessionPath" v-model:checked="confirmNoAsk" style="margin-top: 16px">{{ t('tabPane.dontAskAgain') }}</FCheckbox>
       <div v-else class="close-confirm-hint">{{ t('tabPane.closeConfirmHint') }}</div>
       <template #action>
-        <n-button @click="cancelClose">{{ t('common.cancel') }}</n-button>
-        <n-button type="error" @click="confirmCloseTab">{{ t('common.close') }}</n-button>
+        <FButton @click="cancelClose">{{ t('common.cancel') }}</FButton>
+        <FButton type="error" @click="confirmCloseTab">{{ t('common.close') }}</FButton>
       </template>
-    </n-modal>
+    </FModal>
 
-    <n-modal v-model:show="showPasteConfirm" :title="t('tabPane.pasteConfirmTitle')" preset="dialog" :show-icon="false" :mask-closable="false" class="paste-confirm-modal" style="width: 620px">
+    <FModal v-model:show="showPasteConfirm" :title="t('tabPane.pasteConfirmTitle')" width="620px" :mask-closable="false">
       <div class="paste-confirm-body">
         <div class="paste-confirm-editor-wrap">
           <div class="paste-confirm-hint">{{ t('tabPane.pasteHint') }}</div>
           <div ref="pasteEditorEl" class="paste-confirm-editor" />
         </div>
         <div class="paste-confirm-actions">
-          <n-button type="primary" @click="confirmPaste">{{ t('tabPane.paste') }}</n-button>
-          <n-button @click="cancelPaste">{{ t('common.cancel') }}</n-button>
+          <FButton type="primary" @click="confirmPaste">{{ t('tabPane.paste') }}</FButton>
+          <FButton @click="cancelPaste">{{ t('common.cancel') }}</FButton>
         </div>
       </div>
-    </n-modal>
+    </FModal>
 
-    <n-modal v-model:show="showScriptDialog" :title="t('tabPane.scriptTitle')" preset="dialog" :show-icon="false" :mask-closable="false" class="script-dialog-modal" style="width: 620px">
+    <FModal v-model:show="showScriptDialog" :title="t('tabPane.scriptTitle')" width="620px" :mask-closable="false">
       <div class="script-dialog-body">
         <div class="script-dialog-editor-wrap">
           <div class="script-dialog-hint">{{ t('tabPane.scriptHint') }}</div>
           <div ref="scriptEditorEl" class="script-dialog-editor" />
         </div>
         <div class="script-dialog-actions">
-          <n-button size="tiny" @click="readScriptFile" :title="t('tabPane.loadScriptFile')">{{ t('tabPane.loadText') }}</n-button>
-          <n-button size="tiny" :disabled="!scriptContent.trim()" @click="sendScript">{{ t('tabPane.send') }}</n-button>
-          <n-button size="tiny" type="primary" :disabled="!scriptContent.trim()" @click="sendScript">{{ t('tabPane.sendAndClose') }}</n-button>
-          <n-button size="tiny" @click="cancelScript">{{ t('common.cancel') }}</n-button>
+          <FButton size="tiny" @click="readScriptFile" :title="t('tabPane.loadScriptFile')">{{ t('tabPane.loadText') }}</FButton>
+          <FButton size="tiny" :disabled="!scriptContent.trim()" @click="sendScript">{{ t('tabPane.send') }}</FButton>
+          <FButton size="tiny" type="primary" :disabled="!scriptContent.trim()" @click="sendScript">{{ t('tabPane.sendAndClose') }}</FButton>
+          <FButton size="tiny" @click="cancelScript">{{ t('common.cancel') }}</FButton>
         </div>
       </div>
-    </n-modal>
+    </FModal>
     <input ref="scriptFileInputRef" type="file" accept=".txt,.sh,.bat,.ps1,.py" style="display:none" @change="onScriptFileChange" />
 
-    <n-modal v-model:show="showBrowserFail" :title="t('tabPane.browserFailTitle')" preset="dialog" :show-icon="false" style="width: 520px" :mask-closable="false">
+    <FModal v-model:show="showBrowserFail" :title="t('tabPane.browserFailTitle')" width="520px" :mask-closable="false">
       <div style="line-height: 1.7; color: var(--text-color)">
 <div>{{ t('tabPane.browserFailMsg') }}</div>
         <div style="word-break: break-all; margin: 6px 0">{{ browserFailUrl }}</div>
 <div>{{ t('tabPane.browserFailHint') }}</div>
       </div>
       <div style="margin-top: 12px">
-        <n-select v-model:value="browserFailSel" :options="browserFailOptions" :placeholder="t('tabPane.selectBrowser')" clearable @focus="loadBrowserFailOptions" />
+        <FSelect v-model:value="browserFailSel" :options="browserFailOptions" :placeholder="t('tabPane.selectBrowser')" clearable @focus="loadBrowserFailOptions" />
       </div>
       <template #action>
-        <n-button @click="closeBrowserFail">{{ t('common.cancel') }}</n-button>
-        <n-button type="primary" :disabled="!browserFailSel" @click="retryOpenUrlWithBrowser">{{ t('tabPane.retryOpen') }}</n-button>
+        <FButton @click="closeBrowserFail">{{ t('common.cancel') }}</FButton>
+        <FButton type="primary" :disabled="!browserFailSel" @click="retryOpenUrlWithBrowser">{{ t('tabPane.retryOpen') }}</FButton>
       </template>
-    </n-modal>
+    </FModal>
 
-    <n-dropdown :show="tabCtxShow" :options="tabCtxOptions" :x="tabCtxX" :y="tabCtxY" placement="bottom-start" @select="handleTabCtxSelect" @clickoutside="tabCtxShow = false" />
+    <FContextMenu :show="tabCtxShow" :x="tabCtxX" :y="tabCtxY" :options="tabCtxOptions" @select="handleTabCtxSelect" @update:show="tabCtxShow = $event" />
 
     <FingerprintDialog
       v-model:show="showFingerprint"
@@ -1417,22 +1425,22 @@ const dropZoneLabel = computed(() => {
 .tab-pane { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; position: relative; }
 .tab-pane.vertical-tabs { flex-direction: row; }
 
-/* vertical tabs */
+/* vertical tabs (Windows Terminal 风格侧栏项) */
 .v-tabs-panel { display: flex; flex-direction: column; background: var(--sidebar-bg); border-right: 1px solid var(--border-color); position: relative; flex-shrink: 0; }
 .v-tabs-header { display: flex; align-items: center; justify-content: flex-end; padding: 4px 6px; border-bottom: 1px solid var(--border-color); }
 .v-tabs-menu-icon { color: var(--icon-color); cursor: pointer; transition: color 0.15s; }
 .v-tabs-menu-icon:hover { color: var(--icon-hover); }
-.v-tabs-list { flex: 1; overflow-y: auto; overflow-x: hidden; }
+.v-tabs-list { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 4px 0; }
 .v-tabs-list::-webkit-scrollbar { width: 4px; }
 .v-tabs-list::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 2px; }
 .v-tabs-list::-webkit-scrollbar-thumb:hover { background: var(--border-color); }
-.v-tab-item { display: flex; align-items: center; gap: 6px; padding: 6px 3px; font-size: 12px; color: var(--icon-color); cursor: pointer; white-space: nowrap; transition: background 0.1s, color 0.1s; position: relative; background: var(--tab-inactive-bg); }
-.v-tab-item:hover { background: var(--tab-inactive-bg); filter: brightness(1.12); color: var(--icon-hover); }
-.v-tab-item.active { background: var(--tab-active-bg); color: var(--text-color); border: 1px solid var(--border-color); }
-:global(html.dark) .v-tab-item.active { background: var(--tab-active-bg); border: none; border-radius: 2px; }
+.v-tab-item { display: flex; align-items: center; gap: 8px; height: 32px; margin: 2px 6px; padding: 0 8px 0 10px; border-radius: 6px; border: 1px solid transparent; font-size: 12.5px; color: var(--text-color-2); cursor: pointer; white-space: nowrap; transition: background 0.12s, color 0.12s; position: relative; background: var(--tab-inactive-bg); user-select: none; }
+.v-tab-item:hover { background: var(--tab-hover-bg); color: var(--text-color); }
+.v-tab-item.active { background: var(--tab-active-bg); color: var(--text-color); border-color: rgba(255, 255, 255, 0.08); font-weight: 500; }
+html:not(.dark) .v-tab-item.active { border-color: rgba(0, 0, 0, 0.08); }
 .v-tab-item .tab-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.v-tab-item .tab-close { opacity: 0; flex-shrink: 0; border-radius: 3px; width: 16px; height: 16px; padding: 0; display: flex; align-items: center; justify-content: center; transition: opacity 0.1s, background 0.1s; }
-.v-tab-item:hover .tab-close { opacity: 0.6; }
+.v-tab-item .tab-close { opacity: 0; flex-shrink: 0; border-radius: 4px; width: 18px; height: 18px; padding: 0; display: flex; align-items: center; justify-content: center; transition: opacity 0.12s, background 0.12s; }
+.v-tab-item.active .tab-close, .v-tab-item:hover .tab-close { opacity: 0.75; }
 .v-tab-item .tab-close:hover { opacity: 1 !important; background: var(--close-hover-bg); }
 .v-tabs-resize-handle { position: absolute; top: 0; right: -2px; bottom: 0; width: 4px; cursor: col-resize; z-index: 5; }
 .v-tabs-resize-handle:hover, .v-tabs-resize-handle:active { background: var(--primary-color); }
@@ -1450,25 +1458,87 @@ const dropZoneLabel = computed(() => {
 .paste-confirm-editor-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .paste-confirm-hint { font-size: 11px; color: var(--text-color); opacity: 0.65; }
 .paste-confirm-editor { height: 260px; overflow: hidden; border: 1px solid #3c3c3c; border-radius: 4px; }
-:deep(.paste-confirm-modal .n-modal-header) { font-size: 13px; }
 :deep(.paste-confirm-editor .cm-editor) { height: 100%; }
 :deep(.paste-confirm-editor .cm-scroller) { overflow: auto; }
 
-/* horizontal tabs */
-.h-tabs-bar { height: 34px; min-height: 34px; display: flex; align-items: stretch; background: var(--sidebar-bg); }
-.scroll-arrow { display: flex; align-items: center; justify-content: center; width: 22px; flex-shrink: 0; cursor: pointer; color: var(--icon-color); transition: color 0.15s, background 0.15s; }
+/* horizontal tabs: Windows Terminal 风格圆角顶部标签 + 激活标签与终端背景衔接 */
+.h-tabs-bar {
+  height: 38px;
+  min-height: 38px;
+  display: flex;
+  align-items: flex-end;
+  gap: 0;
+  padding: 6px 4px 0 4px;
+  background: var(--sidebar-bg);
+}
+.scroll-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-bottom: 3px;
+  flex-shrink: 0;
+  border-radius: 4px;
+  cursor: pointer;
+  color: var(--icon-color);
+  transition: color 0.12s, background 0.12s;
+}
 .scroll-arrow:hover { color: var(--icon-hover); background: var(--hover-bg); }
 .scroll-arrow.disabled { color: var(--border-color); cursor: default; }
 .scroll-arrow.disabled:hover { background: transparent; }
-.h-tabs-container { flex: 1; min-width: 0; display: flex; align-items: stretch; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; scrollbar-color: var(--icon-color) transparent; }
-.h-tabs-container::-webkit-scrollbar { height: 6px; }
-.h-tabs-container::-webkit-scrollbar-thumb { background: var(--icon-color); border-radius: 3px; }
-.h-tabs-container::-webkit-scrollbar-thumb:hover { background: var(--icon-color); }
+.h-tabs-container {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  gap: 0;
+  padding: 0 2px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+.h-tabs-container:hover { scrollbar-color: var(--icon-color) transparent; }
+.h-tabs-container::-webkit-scrollbar { height: 4px; }
+.h-tabs-container::-webkit-scrollbar-thumb { background: transparent; border-radius: 2px; }
+.h-tabs-container:hover::-webkit-scrollbar-thumb { background: var(--icon-color); }
 .h-tabs-container::-webkit-scrollbar-track { background: transparent; }
-.tab-item { display: flex; align-items: center; gap: 5px; padding: 0 3px; font-size: 12px; color: var(--icon-color); cursor: pointer; white-space: nowrap; transition: background 0.1s, color 0.1s; flex-shrink: 0; position: relative; background: var(--tab-inactive-bg); }
-.tab-item:hover { background: var(--tab-inactive-bg); filter: brightness(1.12); color: var(--icon-hover); }
-.tab-item.active { background: var(--tab-active-bg); color: var(--text-color); border: 1px solid var(--border-color); border-bottom: none; }
-:global(html.dark) .tab-item.active { background: var(--tab-active-bg); border: none; border-radius: 2px 2px 0 0; }
+.tab-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  min-width: 84px;
+  max-width: 220px;
+  padding: 0 6px 0 10px;
+  font-size: 12.5px;
+  color: var(--text-color-2);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+  flex-shrink: 0;
+  position: relative;
+  background: var(--tab-inactive-bg);
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 8px 8px 0 0;
+  box-sizing: border-box;
+  user-select: none;
+}
+.tab-item:hover {
+  background: var(--tab-hover-bg);
+  color: var(--text-color);
+}
+.tab-item.active {
+  background: var(--term-bg);
+  color: var(--text-color);
+  border-color: rgba(255, 255, 255, 0.08);
+  border-bottom: none;
+  font-weight: 500;
+}
+html:not(.dark) .tab-item.active { border-color: rgba(0, 0, 0, 0.1); }
 .tab-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .tab-status { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
 .tab-file-state { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; background: var(--proto-ssh); }
@@ -1476,10 +1546,21 @@ const dropZoneLabel = computed(() => {
 .tab-file-state::after { content: '✓'; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; font-size: 8px; font-weight: 700; color: #0d0d0d; }
 .tab-file-state.dirty::after { content: ''; }
 .tab-icon-img { width: 13px; height: 13px; flex-shrink: 0; object-fit: contain; pointer-events: none; }
-.tab-close { opacity: 0; margin-left: 2px; border-radius: 3px; width: 16px; height: 16px; padding: 0; display: flex; align-items: center; justify-content: center; transition: opacity 0.1s, background 0.1s; }
-.tab-item:hover .tab-close { opacity: 0.6; }
+.tab-close {
+  opacity: 0;
+  margin-left: auto;
+  border-radius: 4px;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.12s, background 0.12s;
+}
+.tab-item.active .tab-close, .tab-item:hover .tab-close { opacity: 0.75; }
 .tab-close:hover { opacity: 1 !important; background: var(--close-hover-bg); }
-.tab-menu-btn { display: flex; align-items: center; padding: 0 8px; flex-shrink: 0; cursor: pointer; }
+.tab-menu-btn { display: flex; align-items: center; padding: 0 4px; height: 100%; flex-shrink: 0; cursor: pointer; }
 .close-confirm-hint { margin-top: 16px; font-size: 11px; color: var(--icon-color); }
 .tab-menu-icon { color: var(--icon-color); transition: color 0.15s; }
 .tab-menu-btn:hover .tab-menu-icon { color: var(--icon-hover); }
@@ -1519,7 +1600,6 @@ const dropZoneLabel = computed(() => {
 .script-dialog-editor-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .script-dialog-hint { font-size: 11px; color: var(--text-color); opacity: 0.65; }
 .script-dialog-editor { height: 260px; overflow: hidden; border: 1px solid #3c3c3c; border-radius: 4px; }
-:deep(.script-dialog-modal .n-modal-header) { font-size: 13px; }
 :deep(.script-dialog-editor .cm-editor) { height: 100%; }
 :deep(.script-dialog-editor .cm-scroller) { overflow: auto; }
 
@@ -1530,9 +1610,10 @@ const dropZoneLabel = computed(() => {
 :deep(.xterm .xterm-cursor-layer) { z-index: 4; }
 
 /* 标签条插入指示:标签间隙处的明亮插入线 + 文字提示 */
-.tab-insert-mark { position: relative; flex-shrink: 0; width: 3px; height: 100%; background: transparent; }
-.tab-insert-mark.v { width: 100%; height: 3px; }
-.tab-insert-mark.active { background: var(--info-color); box-shadow: 0 0 10px 2px rgba(79, 195, 255, 0.9); }
+.tab-insert-mark { position: relative; flex-shrink: 0; width: 0; height: 24px; align-self: center; border-radius: 2px; background: transparent; }
+.tab-insert-mark.v { width: 100%; height: 0; align-self: stretch; }
+.tab-insert-mark.active { width: 3px; background: var(--info-color); box-shadow: 0 0 10px 2px rgba(79, 195, 255, 0.9); }
+.tab-insert-mark.v.active { width: 100%; height: 3px; }
 .tab-insert-label { display: none; position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); background: rgba(0, 80, 160, 0.95); color: #fff; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 5px; white-space: nowrap; border: 1px solid #4fc3ff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5); z-index: 20; }
 .tab-insert-mark.v .tab-insert-label { top: 50%; left: calc(100% + 8px); transform: translateY(-50%); }
 .tab-insert-mark.active .tab-insert-label { display: block; }

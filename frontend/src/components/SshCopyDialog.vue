@@ -1,9 +1,14 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import { NModal, NInput, NInputNumber, NButton, NCheckbox, useMessage } from 'naive-ui'
 import { SshCopyKey } from '../../bindings/changeme/internal/services/globalkeyservice.js'
 import { CheckFingerprint } from '../../bindings/changeme/internal/services/sshservice.js'
 import { useI18n } from 'vue-i18n'
+import { useMessage } from '../composables/useMessage'
+import FModal from './fluent/FModal.vue'
+import FInput from './fluent/FInput.vue'
+import FInputNumber from './fluent/FInputNumber.vue'
+import FButton from './fluent/FButton.vue'
+import FCheckbox from './fluent/FCheckbox.vue'
 
 const { t } = useI18n()
 
@@ -79,45 +84,45 @@ async function doCopy() {
 </script>
 
 <template>
-  <n-modal :show="show" @update:show="emit('update:show', $event)" preset="dialog" :title="t('sshCopyDialog.title')" :show-icon="false" style="width: 460px" :mask-closable="false">
+  <FModal :show="show" :title="t('sshCopyDialog.title')" width="460px" :mask-closable="false" @update:show="emit('update:show', $event)">
     <div class="copy-form">
       <div class="form-group">
         <label class="form-label">{{ t('sshCopyDialog.key') }}</label>
-        <n-input v-model:value="keyRef" disabled :placeholder="t('sshCopyDialog.currentKeyPlaceholder')" />
+        <FInput v-model:value="keyRef" disabled :placeholder="t('sshCopyDialog.currentKeyPlaceholder')" />
       </div>
       <div class="form-group">
         <label class="form-label">{{ t('sshCopyDialog.targetHost') }} <span style="color: var(--danger-color)">*</span></label>
-        <n-input v-model:value="targetHost" :disabled="!!verifiedKey" :placeholder="t('sshCopyDialog.hostPlaceholder')" />
+        <FInput v-model:value="targetHost" :disabled="!!verifiedKey" :placeholder="t('sshCopyDialog.hostPlaceholder')" />
       </div>
       <div class="form-group">
         <label class="form-label">{{ t('common.port') }}</label>
-        <n-input-number v-model:value="targetPort" :min="1" :max="65535" :disabled="!!verifiedKey" style="width: 100%" />
+        <FInputNumber v-model:value="targetPort" :min="1" :max="65535" :disabled="!!verifiedKey" style="width: 100%" />
       </div>
       <div v-if="verifiedKey" class="form-group">
         <label class="form-label">{{ t('sshCopyDialog.fingerprintLabel') }}</label>
-        <n-input :value="verifiedKey" type="textarea" readonly :autosize="{ minRows: 2, maxRows: 4 }" />
-        <n-checkbox v-model:checked="confirmChecked">{{ t('sshCopyDialog.confirmChecked') }}</n-checkbox>
+        <FInput :value="verifiedKey" type="textarea" readonly :autosize="{ minRows: 2, maxRows: 4 }" />
+        <FCheckbox v-model:checked="confirmChecked">{{ t('sshCopyDialog.confirmChecked') }}</FCheckbox>
       </div>
       <div class="form-group">
         <label class="form-label">{{ t('common.username') }} <span style="color: var(--danger-color)">*</span></label>
-        <n-input v-model:value="targetUser" :placeholder="t('sshCopyDialog.usernamePlaceholder')" />
+        <FInput v-model:value="targetUser" :placeholder="t('sshCopyDialog.usernamePlaceholder')" />
       </div>
       <div class="form-group">
         <label class="form-label">{{ t('common.password') }} <span style="color: var(--danger-color)">*</span></label>
-        <n-input v-model:value="targetPassword" type="password" show-password-on="click" :placeholder="t('sshCopyDialog.passwordPlaceholder')" />
+        <FInput v-model:value="targetPassword" type="password" show-password-on="click" :placeholder="t('sshCopyDialog.passwordPlaceholder')" />
       </div>
       <div class="form-hint">{{ t('sshCopyDialog.hint') }}</div>
     </div>
     <template #action>
-      <n-button @click="emit('update:show', false)">{{ t('common.cancel') }}</n-button>
-      <n-button type="primary" :loading="copying" @click="doCopy">{{ verifiedKey ? t('sshCopyDialog.deployConfirm') : t('sshCopyDialog.deploy') }}</n-button>
+      <FButton @click="emit('update:show', false)">{{ t('common.cancel') }}</FButton>
+      <FButton type="primary" :loading="copying" @click="doCopy">{{ verifiedKey ? t('sshCopyDialog.deployConfirm') : t('sshCopyDialog.deploy') }}</FButton>
     </template>
-  </n-modal>
+  </FModal>
 </template>
 
 <style scoped>
 .copy-form { display: flex; flex-direction: column; gap: 12px; }
 .form-group { display: flex; flex-direction: column; gap: 4px; }
-.form-label { font-size: 12px; color: var(--text-color-2, #999); }
-.form-hint { font-size: 11px; color: var(--text-color-3, #777); line-height: 1.5; }
+.form-label { font-size: 12px; color: var(--text-color-2); }
+.form-hint { font-size: 11px; color: var(--text-color-3); line-height: 1.5; }
 </style>

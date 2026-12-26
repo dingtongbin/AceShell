@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, nextTick, onMounted, onBeforeUnmount, watch, provide, markRaw } from 'vue'
-import { useMessage } from 'naive-ui'
+import { useMessage } from '../composables/useMessage'
 import { Events } from '@wailsio/runtime'
 import { DesktopOutline } from '@vicons/ionicons5'
 import { GetConfig } from '../../bindings/changeme/internal/services/configservice.js'

@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useMcpBridge } from '../composables/useMcpBridge'
 
 const { t } = useI18n()
-import { useMessage } from 'naive-ui'
+import { useMessage } from '../composables/useMessage'
 import { ReadFile, WriteFile } from '../../bindings/changeme/internal/services/scriptfileservice.js'
 import { GetConfig } from '../../bindings/changeme/internal/services/configservice.js'
 import hljs from 'highlight.js'

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
-import { NSpin, NEmpty } from 'naive-ui'
+import FEmpty from './fluent/FEmpty.vue'
 import { ensureRdpRuntime, rdpUI, connectRdp, formatIronError, type RdpConnectionInfo } from '../composables/useRdp'
 import type { UserInteraction } from '@devolutions/iron-remote-desktop'
 import { useI18n } from 'vue-i18n'
@@ -141,16 +141,16 @@ watch(
       />
     </div>
     <div v-if="status === 'loading'" class="rdp-overlay">
-      <n-spin size="small" />
+      <fluent-spinner size="small" />
       <span class="rdp-overlay-text">{{ t('remoteDesktopTab.loadingRuntime') }}</span>
     </div>
     <div v-else-if="status === 'ready' || status === 'connecting'" class="rdp-overlay">
-      <n-spin size="small" />
+      <fluent-spinner size="small" />
       <span class="rdp-overlay-text">{{ status === 'ready' ? t('remoteDesktopTab.readyToConnect') : t('remoteDesktopTab.connecting') }}</span>
       <button v-if="status === 'ready'" class="rdp-retry" @click="retry">{{ t('common.retry') }}</button>
     </div>
     <div v-else-if="status === 'error'" class="rdp-overlay">
-      <n-empty :description="t('remoteDesktopTab.connectFailed')" size="small" />
+      <FEmpty :description="t('remoteDesktopTab.connectFailed')" size="small" />
       <div class="rdp-error">{{ errorMsg }}</div>
       <button class="rdp-retry" @click="retry">{{ t('common.retry') }}</button>
     </div>

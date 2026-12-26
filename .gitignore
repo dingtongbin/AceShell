@@ -15,10 +15,9 @@ aceshell.db
 internal/services/config.toml
 internal/services/testservers.json
 
-# AI 工具配置与规范(面向本地开发,不公开)
+# AI 工具本地配置(不公开; AGENTS.md 作为团队 AI 协作规范纳入版本控制)
 .opencode/
 opencode.json
-AGENTS.md
 CLAUDE.md
 .cursorrules
 .zcode/

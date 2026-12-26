@@ -5,7 +5,6 @@
 //   → 底部统计行。
 // 数据直读注册表 ref(随 plugin-registry-changed 与失效协议自动刷新)。
 import { ref, computed } from 'vue'
-import { NIcon, NSwitch, NInput, NButton, NPopconfirm, NTooltip, useMessage } from 'naive-ui'
 import {
   ReloadOutline,
   TrashOutline,
@@ -21,6 +20,13 @@ import { usePlugins, type PluginSummary } from '../composables/usePluginBridge'
 import { PluginList, PluginSetEnabled, PluginReload, PluginUninstall, PluginInstallFromGitHub, PluginInstallZip, PluginOpenDir } from '../../bindings/changeme/internal/services/pluginservice.js'
 import { OpenFileDialog } from '../../bindings/changeme/internal/services/windowservice.js'
 import { debounceClick } from '../utils/debounce'
+import { useMessage } from '../composables/useMessage'
+import FIcon from './fluent/FIcon.vue'
+import FSwitch from './fluent/FSwitch.vue'
+import FInput from './fluent/FInput.vue'
+import FButton from './fluent/FButton.vue'
+import FPopconfirm from './fluent/FPopconfirm.vue'
+import FTooltip from './fluent/FTooltip.vue'
 
 const { t } = useI18n()
 const message = useMessage()
@@ -156,44 +162,44 @@ function openDir() {
     <div class="pmgr-header">
       <span class="pmgr-title">{{ t('plugins.managerTitle') }}</span>
       <div class="pmgr-header-actions">
-        <n-tooltip placement="bottom" trigger="hover" :delay="300">
+        <FTooltip placement="bottom" trigger="hover" :delay="300">
           <template #trigger>
-            <button class="pmgr-icon-btn" :class="{ active: installOpen }" @click="installOpen = !installOpen">
-              <n-icon :size="15" :component="CloudDownloadOutline" />
-            </button>
+            <FButton class="pmgr-icon-btn" :class="{ active: installOpen }" size="small" quaternary icon-only @click="installOpen = !installOpen">
+              <FIcon :size="15" :component="CloudDownloadOutline" />
+            </FButton>
           </template>
           {{ t('plugins.installTitle') }}
-        </n-tooltip>
-        <n-tooltip placement="bottom" trigger="hover" :delay="300">
+        </FTooltip>
+        <FTooltip placement="bottom" trigger="hover" :delay="300">
           <template #trigger>
-            <button class="pmgr-icon-btn" :disabled="installingZip" @click="dPickZip()">
-              <n-icon :size="15" :component="CloudUploadOutline" />
-            </button>
+            <FButton class="pmgr-icon-btn" size="small" quaternary icon-only :disabled="installingZip" @click="dPickZip()">
+              <FIcon :size="15" :component="CloudUploadOutline" />
+            </FButton>
           </template>
           {{ t('plugins.zipPickTitle') }}
-        </n-tooltip>
-        <n-tooltip placement="bottom" trigger="hover" :delay="300">
+        </FTooltip>
+        <FTooltip placement="bottom" trigger="hover" :delay="300">
           <template #trigger>
-            <button class="pmgr-icon-btn" @click="openDir">
-              <n-icon :size="15" :component="FolderOpenOutline" />
-            </button>
+            <FButton class="pmgr-icon-btn" size="small" quaternary icon-only @click="openDir">
+              <FIcon :size="15" :component="FolderOpenOutline" />
+            </FButton>
           </template>
           {{ t('plugins.openDir') }}
-        </n-tooltip>
+        </FTooltip>
       </div>
     </div>
 
     <div class="pmgr-search">
-      <n-input v-model:value="keyword" size="small" :placeholder="t('plugins.searchPlaceholder')" clearable>
+      <FInput v-model:value="keyword" size="small" :placeholder="t('plugins.searchPlaceholder')" clearable>
         <template #prefix>
-          <n-icon :size="13" :component="SearchOutline" />
+          <FIcon :size="13" :component="SearchOutline" />
         </template>
-      </n-input>
+      </FInput>
     </div>
 
     <div v-if="installOpen" class="pmgr-install">
-      <n-input v-model:value="ghInput" size="small" :placeholder="t('plugins.installPlaceholder')" :disabled="installing" @keyup.enter="install" />
-      <n-button size="small" type="primary" ghost :loading="installing" @click="install">{{ t('plugins.installBtn') }}</n-button>
+      <FInput v-model:value="ghInput" size="small" :placeholder="t('plugins.installPlaceholder')" :disabled="installing" @keyup.enter="install" />
+      <FButton size="small" type="primary" ghost :loading="installing" @click="install">{{ t('plugins.installBtn') }}</FButton>
     </div>
 
     <div class="pmgr-list">
@@ -202,7 +208,7 @@ function openDir() {
       </template>
       <template v-else>
         <button class="pmgr-section" @click="toggleSection('installed')">
-          <n-icon :size="12" :component="collapsed['installed'] ? CaretForwardOutline : CaretDownOutline" />
+          <FIcon :size="12" :component="collapsed['installed'] ? CaretForwardOutline : CaretDownOutline" />
           <span>{{ t('plugins.sectionInstalled') }}</span>
           <span class="pmgr-section-count">{{ filtered.length }}</span>
         </button>
@@ -220,23 +226,23 @@ function openDir() {
               <div class="pmgr-status" :class="{ 'pmgr-status-error': p.status === 'error' }">{{ statusText(p) }}</div>
             </div>
             <div class="pmgr-actions" @click.stop>
-              <n-switch size="small" :loading="busy[p.id] === 'toggle'" :value="p.status !== 'disabled'" @update:value="(v: boolean) => dToggle(p.id, v)" />
-              <n-tooltip placement="bottom" trigger="hover" :delay="300">
+              <FSwitch size="small" :loading="busy[p.id] === 'toggle'" :value="p.status !== 'disabled'" @update:value="(v: boolean) => dToggle(p.id, v)" />
+              <FTooltip placement="bottom" trigger="hover" :delay="300">
                 <template #trigger>
-                  <button class="pmgr-icon-btn" :disabled="busy[p.id] === 'reload' || p.status === 'disabled'" @click="dReload(p.id)">
-                    <n-icon :size="14" :component="ReloadOutline" />
-                  </button>
+                  <FButton class="pmgr-icon-btn" size="small" quaternary icon-only :disabled="busy[p.id] === 'reload' || p.status === 'disabled'" @click="dReload(p.id)">
+                    <FIcon :size="14" :component="ReloadOutline" />
+                  </FButton>
                 </template>
                 {{ t('plugins.reload') }}
-              </n-tooltip>
-              <n-popconfirm placement="bottom" :width="260" :show-icon="false" @positive-click="dUninstall(p.id)">
+              </FTooltip>
+              <FPopconfirm placement="bottom" :width="260" :show-icon="false" @positive-click="dUninstall(p.id)">
                 <template #trigger>
-                  <button class="pmgr-icon-btn pmgr-danger" :disabled="busy[p.id] === 'uninstall'">
-                    <n-icon :size="14" :component="TrashOutline" />
-                  </button>
+                  <FButton class="pmgr-icon-btn pmgr-danger" size="small" quaternary icon-only :disabled="busy[p.id] === 'uninstall'">
+                    <FIcon :size="14" :component="TrashOutline" />
+                  </FButton>
                 </template>
                 {{ t('plugins.uninstallConfirm', { id: p.id }) }}
-              </n-popconfirm>
+              </FPopconfirm>
             </div>
           </div>
         </template>
@@ -280,6 +286,9 @@ function openDir() {
 .pmgr-icon-btn {
   width: 24px;
   height: 24px;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -290,19 +299,11 @@ function openDir() {
   cursor: pointer;
   transition: background 0.12s, color 0.12s;
 }
-.pmgr-icon-btn:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--text-color);
-}
 .pmgr-icon-btn.active {
   color: var(--primary-color);
 }
-.pmgr-icon-btn:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-.pmgr-danger:hover:not(:disabled) {
-  color: var(--danger-color, #e24b4b);
+.pmgr-danger {
+  color: var(--icon-color);
 }
 
 .pmgr-search {

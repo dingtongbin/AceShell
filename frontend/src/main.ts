@@ -1,5 +1,7 @@
 import * as Vue from 'vue'
 import { createApp } from 'vue'
+import '@fluentui/web-components/web-components.js'
+import './fluent.css'
 import App from './App.vue'
 import i18n from './i18n'
 import { installDiagProbes, diagLog } from './composables/useDiag'

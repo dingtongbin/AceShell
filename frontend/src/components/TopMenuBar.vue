@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted, onBeforeUnmount } from 'vue'
-import { NIcon, NTooltip, useMessage } from 'naive-ui'
+import { useMessage } from '../composables/useMessage'
+import FIcon from './fluent/FIcon.vue'
+import FTooltip from './fluent/FTooltip.vue'
 import {
   AddOutline,
   FolderOutline,
@@ -461,21 +463,20 @@ onBeforeUnmount(() => {
             @mouseenter="onMenuEnter(m.key)"
           >{{ m.label }}</div>
           <!-- 下拉面板:锚定在按钮正下方 -->
-          <div v-if="menuOpen && activeMenu === m.key" class="tmb-dropdown">
-            <div
-              v-for="it in m.items"
-              :key="it.key"
-              class="tmb-menu-item"
-              :class="{ divider: it.divider, disabled: it.disabled }"
-              @click="it.divider || it.disabled ? null : handleSelect(it.key)"
-            >
-              <template v-if="!it.divider">
-                <span class="tmi-icon"><n-icon v-if="it.icon" :size="15" :component="it.icon" /></span>
+          <fluent-menu-list v-if="menuOpen && activeMenu === m.key" class="tmb-dropdown">
+            <template v-for="it in m.items" :key="it.key">
+              <fluent-divider v-if="it.divider" orientation="horizontal" role="separator" />
+              <fluent-menu-item
+                v-else
+                :disabled="it.disabled ? true : undefined"
+                @change="handleSelect(it.key)"
+              >
+                <FIcon v-if="it.icon" slot="start" :size="15" :component="it.icon" />
                 <span class="tmi-label">{{ it.label }}</span>
-                <span class="tmi-check"><n-icon v-if="it.checked" :size="14" :component="CheckmarkOutline" /></span>
-              </template>
-            </div>
-          </div>
+                <FIcon v-if="it.checked" slot="end" :size="14" :component="CheckmarkOutline" />
+              </fluent-menu-item>
+            </template>
+          </fluent-menu-list>
         </template>
       </div>
     </div>
@@ -486,15 +487,15 @@ onBeforeUnmount(() => {
     <!-- 右段:MCP 开关 + 收纳按钮 + 窗口控制(前三者随"智能助手"开关显隐,默认关闭) -->
     <div class="tmb-right">
       <template v-if="showAssistant">
-      <n-tooltip placement="bottom" trigger="hover" :delay="300">
+      <FTooltip placement="bottom" trigger="hover" :delay="300">
         <template #trigger>
           <button class="tmb-mcp-btn" :class="mcpPhase" :title="mcpTooltip" @click="handleMcpToggle">
-            <n-icon :size="16" :component="HardwareChipOutline" />
+            <FIcon :size="16" :component="HardwareChipOutline" />
           </button>
         </template>
         {{ mcpTooltip }}
-      </n-tooltip>
-      <n-tooltip placement="bottom" trigger="hover" :delay="300">
+      </FTooltip>
+      <FTooltip placement="bottom" trigger="hover" :delay="300">
         <template #trigger>
           <button class="tmb-panel-btn" :class="{ active: showSession }" @click="emit('toggle-session')">
             <!-- VSCode layout-sidebar-left:圆角方框 + 左侧实心竖条(主侧边栏) -->
@@ -505,7 +506,7 @@ onBeforeUnmount(() => {
           </button>
         </template>
         {{ t('topMenu.resourceManager') }}
-      </n-tooltip>
+      </FTooltip>
       </template>
 
       <!-- 窗口控制:仅 Frameless 模式渲染 -->
@@ -540,8 +541,7 @@ onBeforeUnmount(() => {
   border-bottom: 1px solid var(--border-color);
   user-select: none;
   position: relative;
-  /* 自绘标题栏必须凌驾于一切应用内弹层(Naive UI 弹窗遮罩从 2000 起动态递增),
-     保证任意弹窗打开时窗口拖拽/移动/关闭等标题栏能力不受遮罩影响 */
+  /* 自绘标题栏保持较高层级，确保窗口拖拽区可用 */
   z-index: 1000000;
 }
 
@@ -591,13 +591,13 @@ onBeforeUnmount(() => {
   background: rgba(255, 255, 255, 0.08);
 }
 
-/* 下拉面板 */
+/* 下拉面板:使用 Fluent menu-list,覆盖定位与宽度 */
 .tmb-dropdown {
   position: absolute;
   top: 100%;
   left: 0;
   min-width: 210px;
-  background: var(--panel-bg);
+  max-inline-size: 320px;
   border: 1px solid var(--border-color);
   border-radius: 6px;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);

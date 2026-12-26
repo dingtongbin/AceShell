@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount } from 'vue'
-import { NSpin, NEmpty } from 'naive-ui'
+import FEmpty from './fluent/FEmpty.vue'
 import { connectVnc, type VncConnectionInfo } from '../composables/useVnc'
 import { useI18n } from 'vue-i18n'
 
@@ -124,11 +124,11 @@ onBeforeUnmount(() => {
       <button class="vnc-tool-btn" @click="sendCtrlAltDel">{{ t('vncTab.sendCtrlAltDel') }}</button>
     </div>
     <div v-if="status === 'connecting'" class="vnc-overlay">
-      <n-spin size="small" />
+      <fluent-spinner size="small" />
       <span class="vnc-overlay-text">{{ t('vncTab.connecting') }}</span>
     </div>
     <div v-else-if="status === 'ready' || status === 'error'" class="vnc-overlay">
-      <n-empty :description="status === 'ready' ? t('vncTab.disconnected') : t('vncTab.connectFailed')" size="small" />
+      <FEmpty :description="status === 'ready' ? t('vncTab.disconnected') : t('vncTab.connectFailed')" size="small" />
       <div v-if="errorMsg" class="vnc-error">{{ errorMsg }}</div>
       <button class="vnc-retry" @click="retry">{{ t('common.retry') }}</button>
     </div>

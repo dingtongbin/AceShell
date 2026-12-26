@@ -4,7 +4,6 @@
 // 卸载/禁用/重载后详情内容自动跟随, 无需手动刷新。
 // 每个插件至多一个详情标签页(TabManager.openPluginDetailTab 去重定位)。
 import { ref, computed, watch } from 'vue'
-import { NIcon, NTag, NSwitch, NButton, NPopconfirm, useMessage } from 'naive-ui'
 import {
   ReloadOutline,
   TrashOutline,
@@ -16,6 +15,12 @@ import { usePlugins, type PluginSummary } from '../composables/usePluginBridge'
 import { PluginSetEnabled, PluginReload, PluginUninstall } from '../../bindings/changeme/internal/services/pluginservice.js'
 import { renderMd } from '../utils/markdown'
 import { debounceClick } from '../utils/debounce'
+import { useMessage } from '../composables/useMessage'
+import FIcon from './fluent/FIcon.vue'
+import FBadge from './fluent/FBadge.vue'
+import FSwitch from './fluent/FSwitch.vue'
+import FButton from './fluent/FButton.vue'
+import FPopconfirm from './fluent/FPopconfirm.vue'
 
 const props = defineProps<{ pluginID: string }>()
 
@@ -128,8 +133,8 @@ watch([docPath, locale], loadDoc, { immediate: true })
         <div class="pdetail-title">
         <div class="pdetail-name">
           {{ summary.displayName }}
-          <n-tag size="tiny" :bordered="false">v{{ summary.version || '-' }}</n-tag>
-          <n-tag v-for="c in summary.capabilities || []" :key="c" size="tiny" :bordered="false" type="warning">{{ c }}</n-tag>
+          <FBadge size="tiny" :bordered="false">v{{ summary.version || '-' }}</FBadge>
+          <FBadge v-for="c in summary.capabilities || []" :key="c" size="tiny" :bordered="false" type="warning">{{ c }}</FBadge>
         </div>
           <div class="pdetail-id">{{ summary.id }}</div>
         </div>
@@ -138,21 +143,21 @@ watch([docPath, locale], loadDoc, { immediate: true })
       <div class="pdetail-actions">
         <div class="pdetail-switch">
           <span class="pdetail-switch-label">{{ t('plugins.enabled') }}</span>
-          <n-switch size="small" :loading="busy === 'toggle'" :value="summary.status !== 'disabled'" @update:value="toggleEnabled" />
+          <FSwitch size="small" :loading="busy === 'toggle'" :value="summary.status !== 'disabled'" @update:value="toggleEnabled" />
         </div>
-        <n-button size="small" :loading="busy === 'reload'" :disabled="summary.status === 'disabled'" @click="dReload">
-          <template #icon><n-icon :component="ReloadOutline" /></template>
+        <FButton size="small" :loading="busy === 'reload'" :disabled="summary.status === 'disabled'" @click="dReload">
+          <template #icon><FIcon :component="ReloadOutline" /></template>
           {{ t('plugins.reload') }}
-        </n-button>
-        <n-popconfirm placement="bottom" :width="260" :show-icon="false" @positive-click="dUninstall">
+        </FButton>
+        <FPopconfirm placement="bottom" :width="260" :show-icon="false" @positive-click="dUninstall">
           <template #trigger>
-            <n-button size="small" type="error" ghost :loading="busy === 'uninstall'">
-              <template #icon><n-icon :component="TrashOutline" /></template>
+            <FButton size="small" type="error" ghost :loading="busy === 'uninstall'">
+              <template #icon><FIcon :component="TrashOutline" /></template>
               {{ t('plugins.uninstall') }}
-            </n-button>
+            </FButton>
           </template>
           {{ t('plugins.uninstallConfirm', { id: summary.id }) }}
-        </n-popconfirm>
+        </FPopconfirm>
       </div>
 
       <div class="pdetail-status" :class="{ 'pdetail-status-error': summary.status === 'error' }">
@@ -161,7 +166,7 @@ watch([docPath, locale], loadDoc, { immediate: true })
 
       <div class="pdetail-section" v-if="docPath || docHtml || docFailed">
         <div class="pdetail-section-title">
-          <n-icon :size="12" :component="DocumentTextOutline" class="pdetail-section-icon" />
+          <FIcon :size="12" :component="DocumentTextOutline" class="pdetail-section-icon" />
           {{ t('plugins.detailDocs') }}
         </div>
         <div v-if="docLoading" class="pdetail-muted">{{ t('plugins.loading') }}</div>
@@ -174,7 +179,7 @@ watch([docPath, locale], loadDoc, { immediate: true })
         <div v-if="views.length === 0" class="pdetail-muted">{{ t('plugins.emptyViews') }}</div>
         <div v-for="v in views" :key="v.id" class="pdetail-view">
           <img v-if="v.icon" class="pdetail-view-icon" :src="v.icon" alt="" />
-          <n-icon v-else :size="14" :component="PulseOutline" class="pdetail-view-icon" />
+          <FIcon v-else :size="14" :component="PulseOutline" class="pdetail-view-icon" />
           <div class="pdetail-view-main">
             <div class="pdetail-view-name">{{ v.title }}</div>
             <div class="pdetail-view-comp">{{ v.componentId }}</div>

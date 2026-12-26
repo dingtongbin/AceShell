@@ -1,7 +1,6 @@
 import { ref, computed } from 'vue'
-import { darkTheme, lightTheme } from 'naive-ui'
-import type { GlobalThemeOverrides } from 'naive-ui'
-import { buildCssVars, darkOverrides, lightOverrides, DEFAULT_ACCENT } from './tokens'
+import { setTheme } from '@fluentui/web-components'
+import { buildCssVars, buildFluentTheme, DEFAULT_ACCENT } from './tokens'
 
 type ThemeMode = 'dark' | 'light' | 'auto'
 
@@ -49,23 +48,16 @@ export function useTheme() {
     themeMode.value = dark ? 'dark' : 'light'
   }
 
-  /** 设置自定义强调色(外观页调用;overrides 与 CSS 变量随之刷新)。 */
+  /** 设置自定义强调色(外观页调用;Fluent token 与 CSS 变量随之刷新)。 */
   function setAccent(color: string) {
     if (/^#[0-9a-fA-F]{6}$/.test(color)) {
       accent.value = color.toLowerCase()
     }
   }
 
-  const theme = computed(() => isDark.value ? darkTheme : lightTheme)
-  // 深浅两套均有品牌色覆盖(此前深色无覆盖 → 组件库回落绿色默认主色,蓝绿割裂根源)
-  const themeOverrides = computed<GlobalThemeOverrides>(() =>
-    isDark.value ? darkOverrides(accent.value) : lightOverrides(accent.value))
-
   return {
     isDark,
     themeMode,
-    theme,
-    themeOverrides,
     accent,
     toggleTheme,
     setTheme,
@@ -73,6 +65,11 @@ export function useTheme() {
     initTheme,
     setAccent,
   }
+}
+
+/** 将 Fluent Design Tokens 应用到 Fluent Web Components。 */
+export function applyFluentTheme(isDark: boolean, accentColor: string) {
+  setTheme(buildFluentTheme(isDark, accentColor))
 }
 
 /**

@@ -2,7 +2,7 @@
 // 从 TabPane.vue 抽离:连接流程与指纹/凭证/浏览器弹窗状态集中管理,
 // 终端相关操作(termWrite/initTerminal)与 SFTP 面板通过参数注入,不直接依赖组件实现。
 import { ref, nextTick, onBeforeUnmount } from 'vue'
-import { useMessage } from 'naive-ui'
+import { useMessage } from './useMessage'
 import type { Pane, Tab } from '../components/tabTypes'
 import { ConnectToSession, ConnectToSessionWithCreds, SetSessionBrowser } from '../../bindings/changeme/internal/services/sessionfileservice.js'
 import { CheckFingerprint, HasPassword, GetSessionUsername, SaveCredentials, SavePermanentHostKey, SaveTempHostKey, SkipFingerprint } from '../../bindings/changeme/internal/services/sshservice.js'

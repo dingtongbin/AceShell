@@ -3,7 +3,8 @@
 // 显隐上报 OnViewVisible/OnViewHidden; ErrorBoundary 兜底防插件崩溃拖垮宿主。
 import { ref, watch, onErrorCaptured, computed, type Component } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { NIcon } from 'naive-ui'
+import FIcon from './fluent/FIcon.vue'
+import FButton from './fluent/FButton.vue'
 import { CloseOutline } from '@vicons/ionicons5'
 import { loadPluginComponent, getPluginCtx, getPluginLoadError, pluginEpoch, isPluginAlive, type PluginToolbarView } from '../composables/usePluginBridge'
 
@@ -79,9 +80,9 @@ const ctx = computed(() => getPluginCtx(props.view.pluginID))
     <div class="plugin-panel-header">
       <img v-if="view.icon" class="plugin-panel-icon" :src="view.icon" alt="" />
       <span class="plugin-panel-title">{{ view.title }}</span>
-      <button class="plugin-panel-close" :title="t('resourceManager.hidePanel')" @click="emit('close')">
-        <n-icon :size="16" :component="CloseOutline" />
-      </button>
+      <FButton class="plugin-panel-close" size="small" quaternary icon-only :title="t('resourceManager.hidePanel')" @click="emit('close')">
+        <FIcon :size="16" :component="CloseOutline" />
+      </FButton>
     </div>
     <div class="plugin-panel-body">
       <template v-if="crashed">
@@ -146,19 +147,8 @@ const ctx = computed(() => getPluginCtx(props.view.pluginID))
 .plugin-panel-close {
   width: 24px;
   height: 24px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: none;
-  border-radius: 4px;
-  background: transparent;
+  min-width: 24px;
   color: var(--icon-color);
-  cursor: pointer;
-  transition: background 0.15s;
-}
-.plugin-panel-close:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--text-color);
 }
 
 .plugin-panel-body {
