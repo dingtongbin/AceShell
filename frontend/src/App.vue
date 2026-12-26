@@ -1,20 +1,18 @@
 <script setup lang="ts">
-import { ref, provide, onMounted, watchEffect, watch, computed } from 'vue'
-import { NConfigProvider, NMessageProvider, NDialogProvider, zhCN, enUS } from 'naive-ui'
+import { ref, onMounted, watchEffect, watch } from 'vue'
 import ShellPanel from './components/ShellPanel.vue'
 import SettingsDialog from './components/SettingsDialog.vue'
-import { useTheme, applyThemeVars } from './stores/theme'
+import FToastHost from './components/fluent/FToastHost.vue'
+import { useTheme, applyThemeVars, applyFluentTheme } from './stores/theme'
 import { GetConfig, GetWallpaperData } from '../bindings/changeme/internal/services/configservice.js'
 import { ApplyTitleBarTheme } from '../bindings/changeme/internal/services/windowservice.js'
 import { warmupRdpRuntime } from './composables/useRdp'
-import i18n, { setLocale, currentLocale } from './i18n'
+import { setLocale } from './i18n'
 
-const { isDark, theme, themeOverrides, accent, initTheme, setAccent } = useTheme()
+const { isDark, accent, initTheme, setAccent } = useTheme()
 const showSettings = ref(false)
 const panelOpacity = ref(100)
 const wallpaper = ref('')
-
-const naiveLocale = computed(() => (currentLocale() === 'en-US' ? enUS : zhCN))
 
 function handleOpenSettings() {
   showSettings.value = true
@@ -82,33 +80,33 @@ watch(isDark, (dark) => {
   ApplyTitleBarTheme(dark).catch(() => {})
 })
 
-// 全局令牌应用: 深浅表面层 + 强调色派生 + 语义色(单一来源 stores/tokens.ts)
+// 全局令牌应用: 深浅表面层 + 强调色派生 + 语义色(单一来源 stores/tokens.ts) + Fluent Tokens
 watchEffect(() => {
   document.documentElement.classList.toggle('dark', isDark.value)
   applyThemeVars(isDark.value, panelOpacity.value, accent.value)
+  applyFluentTheme(isDark.value, accent.value)
 })
 </script>
 
 <template>
-  <n-config-provider :theme="theme" :theme-overrides="themeOverrides" :locale="naiveLocale">
-    <n-message-provider>
-      <n-dialog-provider>
-        <div class="app-root">
-          <ShellPanel @open-settings="handleOpenSettings" />
-          <SettingsDialog :show="showSettings" @close="handleCloseSettings" />
-        </div>
-      </n-dialog-provider>
-    </n-message-provider>
-  </n-config-provider>
+  <div class="app-root">
+    <ShellPanel @open-settings="handleOpenSettings" />
+    <SettingsDialog :show="showSettings" @close="handleCloseSettings" />
+    <FToastHost />
+  </div>
 </template>
 
 <style>
 *,
 *::before,
 *::after {
+  box-sizing: border-box;
+}
+
+/* 仅重置原生元素，避免覆盖 Fluent Web Components 宿主的 :host padding/margin。 */
+div, span, p, h1, h2, h3, h4, h5, h6, ul, ol, li, pre, code, a, button, input, textarea, select, label, img, svg, table, thead, tbody, tr, th, td, form, fieldset, legend {
   margin: 0;
   padding: 0;
-  box-sizing: border-box;
 }
 
 html {
@@ -135,6 +133,9 @@ body {
 #app {
   width: 100vw;
   height: 100vh;
+  max-width: none;
+  margin: 0;
+  text-align: left;
   overflow: hidden !important;
 }
 
@@ -153,9 +154,9 @@ body {
   transition: background 0.15s;
 }
 .section-header:hover { background: rgba(255,255,255,0.06); }
-.section-arrow { color: #888; transition: transform 0.15s ease; flex-shrink: 0; }
+.section-arrow { color: var(--icon-color); transition: transform 0.15s ease; flex-shrink: 0; }
 .section-arrow.rotated { transform: rotate(90deg); }
-.section-icon { color: #888; }
+.section-icon { color: var(--icon-color); }
 .section-label { font-size: 12px; font-weight: 600; color: var(--text-color); text-transform: uppercase; letter-spacing: 0.5px; }
 .section-actions { margin-left: auto; display: flex; gap: 2px; }
 .sm-field {
@@ -194,16 +195,6 @@ html.dark .mcp-log-toolbar,
 html.dark .mcp-log-item {
   border-bottom: none;
   border-top: none;
-}
-
-/* 非阻塞提示浮层(message/notification)置于自绘标题栏之上,避免被标题栏遮挡;
-   弹窗/抽屉等阻塞型遮罩保持低于标题栏(标题栏 z-index: 1000000) */
-.n-message-container,
-.n-notification-container {
-  z-index: 1000001 !important;
-}
-.n-message-container {
-  top: 44px !important;
 }
 </style>
 

@@ -1,6 +1,19 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted, watch } from 'vue'
-import { NModal, NSwitch, NTag, NRadioGroup, NRadioButton, NButton, NInput, NCheckbox, NIcon, NSlider, NColorPicker, NInputNumber, NAutoComplete, NSelect, useMessage } from 'naive-ui'
+import { useMessage } from '../composables/useMessage'
+import FModal from './fluent/FModal.vue'
+import FSwitch from './fluent/FSwitch.vue'
+import FBadge from './fluent/FBadge.vue'
+import FRadioGroup from './fluent/FRadioGroup.vue'
+import FButton from './fluent/FButton.vue'
+import FInput from './fluent/FInput.vue'
+import FCheckbox from './fluent/FCheckbox.vue'
+import FIcon from './fluent/FIcon.vue'
+import FSlider from './fluent/FSlider.vue'
+import FColorPicker from './fluent/FColorPicker.vue'
+import FInputNumber from './fluent/FInputNumber.vue'
+import FAutoComplete from './fluent/FAutoComplete.vue'
+import FSelect from './fluent/FSelect.vue'
 import { CloseOutline, LogoGithub, GlobeOutline, CopyOutline, RefreshOutline, PauseOutline, PlayOutline, SaveOutline, DocumentTextOutline, ChevronDownOutline } from '@vicons/ionicons5'
 import { useTheme } from '../stores/theme'
 import { ACCENT_PRESETS } from '../stores/tokens'
@@ -68,6 +81,17 @@ const navItems = computed(() => [
   { key: 'tabs', label: t('settings.nav.tabs') },
   { key: 'mcp', label: t('settings.nav.mcp') },
   { key: 'about', label: t('settings.nav.about') },
+])
+
+const themeOptions = computed(() => [
+  { label: t('settings.themeDark'), value: 'dark' },
+  { label: t('settings.themeLight'), value: 'light' },
+  { label: t('settings.themeAuto'), value: 'auto' },
+])
+
+const tabOrientationOptions = computed(() => [
+  { label: t('settings.horizontal'), value: 'horizontal' },
+  { label: t('settings.vertical'), value: 'vertical' },
 ])
 
 // ==================== MCP 服务设置(与设置弹窗布局同语言) ====================
@@ -493,11 +517,11 @@ watch(() => props.show, (val) => { if (val) { loadConfig() } })
 </script>
 
 <template>
-  <n-modal :show="show" @update:show="(v) => { if (!v) emit('close') }" :mask-closable="false" :auto-focus="false" content-style="padding:0" style="width: 680px">
+  <FModal :show="show" bare width="680px" :mask-closable="false" @update:show="(v) => { if (!v) emit('close') }">
     <div class="settings-dialog">
-      <button class="settings-close" @click="emit('close')">
-        <n-icon :size="16" :component="CloseOutline" />
-      </button>
+      <FButton class="settings-close" size="small" quaternary icon-only @click="emit('close')">
+        <FIcon :size="16" :component="CloseOutline" />
+      </FButton>
       <div class="settings-nav">
         <div class="settings-title">{{ t('settings.title') }}</div>
         <div v-for="item in navItems" :key="item.key"
@@ -511,15 +535,11 @@ watch(() => props.show, (val) => { if (val) { loadConfig() } })
           <div v-if="activeNav === 'general'">
             <div class="setting-item">
               <div class="setting-label">{{ t('settings.language') }}</div>
-              <n-select :value="language" :options="languageOptions" size="small" style="width: 160px" @update:value="handleLanguageChange" />
+              <FSelect :value="language" :options="languageOptions" size="small" style="width: 160px" @update:value="handleLanguageChange" />
             </div>
             <div class="setting-item" style="margin-top: 12px;">
               <div class="setting-label">{{ t('settings.themeMode') }}</div>
-              <n-radio-group :value="themeMode" size="small" @update:value="handleThemeChange">
-                <n-radio-button value="dark">{{ t('settings.themeDark') }}</n-radio-button>
-                <n-radio-button value="light">{{ t('settings.themeLight') }}</n-radio-button>
-                <n-radio-button value="auto">{{ t('settings.themeAuto') }}</n-radio-button>
-              </n-radio-group>
+              <FRadioGroup :value="themeMode" :options="themeOptions" size="small" @update:value="handleThemeChange" />
             </div>
             <div class="setting-item" style="margin-top: 12px;">
               <div class="setting-label">{{ t('settings.accentColor') }}</div>
@@ -527,22 +547,22 @@ watch(() => props.show, (val) => { if (val) { loadConfig() } })
                 <div v-for="p in ACCENT_PRESETS" :key="p.value" class="accent-swatch"
                      :class="{ active: accent === p.value }" :style="{ background: p.value }"
                      :title="p.label" @click="handleAccentChange(p.value)" />
-                <n-color-picker :value="accent" :show-alpha="false" size="small" style="width: 88px"
-                                :modes="['hex']" :on-complete="handleAccentChange" />
+                <FColorPicker :value="accent" :show-alpha="false" size="small" style="width: 88px"
+                              :modes="['hex']" :on-complete="handleAccentChange" />
               </div>
             </div>
             <div class="setting-item" style="margin-top: 12px;">
               <div class="setting-label">{{ t('settings.panelOpacity') }}</div>
               <div style="display: flex; align-items: center; gap: 8px;">
-                <n-slider :value="panelOpacity" :min="30" :max="100" style="width: 220px" @update:value="handlePanelOpacityChange" />
+                <FSlider :value="panelOpacity" :min="30" :max="100" style="width: 220px" @update:value="handlePanelOpacityChange" />
                 <span style="font-size: 12px; color: var(--icon-color); width: 36px;">{{ panelOpacity }}%</span>
               </div>
             </div>
             <div class="setting-item" style="margin-top: 12px;">
               <div class="setting-label">{{ t('settings.wallpaper') }}</div>
               <div style="display: flex; align-items: center; gap: 8px;">
-                <n-button size="small" @click="handlePickWallpaper">{{ t('settings.pickImage') }}</n-button>
-                <n-button v-if="wallpaperPath" size="small" @click="handleRemoveWallpaper">{{ t('settings.removeWallpaper') }}</n-button>
+                <FButton size="small" @click="handlePickWallpaper">{{ t('settings.pickImage') }}</FButton>
+                <FButton v-if="wallpaperPath" size="small" @click="handleRemoveWallpaper">{{ t('settings.removeWallpaper') }}</FButton>
                 <span v-if="wallpaperPath" style="font-size: 12px; color: var(--icon-color); max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ wallpaperPath }}</span>
                 <span v-else style="font-size: 12px; color: var(--icon-color);">{{ t('settings.defaultBg') }}</span>
               </div>
@@ -552,133 +572,133 @@ watch(() => props.show, (val) => { if (val) { loadConfig() } })
           <div v-if="activeNav === 'view'">
             <div class="setting-item">
               <div class="setting-label">{{ t('settings.serialManager') }}</div>
-              <n-switch :value="showSerial" size="small" @update:value="handleShowSerialChange" />
+              <FSwitch :value="showSerial" size="small" @update:value="handleShowSerialChange" />
             </div>
             <div class="setting-item">
               <div class="setting-label">{{ t('settings.help') }}</div>
-              <n-switch :value="showHelp" size="small" @update:value="handleShowHelpChange" />
+              <FSwitch :value="showHelp" size="small" @update:value="handleShowHelpChange" />
             </div>
             <div class="setting-item">
               <div class="setting-label">{{ t('settings.customTitlebar') }}<span class="setting-desc">{{ t('settings.customTitlebarDesc') }}</span></div>
-              <n-switch :value="customTitlebar" size="small" @update:value="handleCustomTitlebarChange" />
+              <FSwitch :value="customTitlebar" size="small" @update:value="handleCustomTitlebarChange" />
             </div>
             <div class="settings-divider"></div>
             <div class="setting-item">
               <div class="setting-label">{{ t('settings.toolbarSwitch') }}</div>
-              <n-switch :value="showToolbar" size="small" @update:value="handleShowToolbarChange" />
+              <FSwitch :value="showToolbar" size="small" @update:value="handleShowToolbarChange" />
             </div>
             <div class="setting-item">
               <div class="setting-label">{{ t('settings.personalize') }}</div>
-              <n-switch :value="personalize" size="small" @update:value="(v: boolean) => setTermFieldSync('personalize', v)" />
+              <FSwitch :value="personalize" size="small" @update:value="(v: boolean) => setTermFieldSync('personalize', v)" />
             </div>
             <div class="setting-item">
               <div class="setting-label">{{ t('settings.copyOnSelect') }}</div>
-              <n-switch :value="copyOnSelect" size="small" @update:value="(v: boolean) => setTermFieldSync('copyOnSelect', v)" />
+              <FSwitch :value="copyOnSelect" size="small" @update:value="(v: boolean) => setTermFieldSync('copyOnSelect', v)" />
             </div>
             <div class="setting-item">
               <div class="setting-label">{{ t('settings.cursorBlink') }}</div>
-              <n-switch :value="cursorBlink" size="small" @update:value="(v: boolean) => setTermFieldSync('cursorBlink', v)" />
+              <FSwitch :value="cursorBlink" size="small" @update:value="(v: boolean) => setTermFieldSync('cursorBlink', v)" />
             </div>
             <div class="settings-divider"></div>
             <div class="setting-item">
               <div class="setting-label">{{ t('settings.autoSave') }}</div>
-              <n-switch :value="autoSave" size="small" @update:value="handleAutoSaveChange" />
+              <FSwitch :value="autoSave" size="small" @update:value="handleAutoSaveChange" />
             </div>
             <div class="setting-item">
               <div class="setting-label">{{ t('settings.noCloseConfirm') }}</div>
-              <n-switch :value="closeNoConfirm" size="small" @update:value="handleCloseNoConfirmChange" />
+              <FSwitch :value="closeNoConfirm" size="small" @update:value="handleCloseNoConfirmChange" />
             </div>
             <div class="settings-divider"></div>
             <div class="setting-item">
               <div class="setting-label">{{ t('settings.assistant') }}</div>
-              <n-switch :value="showAssistant" size="small" @update:value="handleShowAssistantChange" />
+              <FSwitch :value="showAssistant" size="small" @update:value="handleShowAssistantChange" />
             </div>
           </div>
           <div v-if="activeNav === 'terminal'" class="term-settings">
             <div class="term-scroller">
               <div class="setting-item">
                 <div class="setting-label">{{ t('settings.toolbarSwitch') }}</div>
-                <n-switch :value="termForm.showToolbar" size="small" @update:value="(v: boolean) => { termForm.showToolbar = v }" />
+                <FSwitch :value="termForm.showToolbar" size="small" @update:value="(v: boolean) => { termForm.showToolbar = v }" />
               </div>
               <div class="setting-item" style="margin-top: 4px;">
                 <div class="setting-label">{{ t('settings.personalize') }}</div>
-                <n-switch :value="termForm.personalize" size="small" @update:value="(v: boolean) => { termForm.personalize = v }" />
+                <FSwitch :value="termForm.personalize" size="small" @update:value="(v: boolean) => { termForm.personalize = v }" />
               </div>
               <div class="term-personal" :class="{ disabled: !termForm.personalize }">
                 <div class="setting-item">
                   <div class="setting-label">{{ t('settings.fontColor') }}</div>
-                  <n-color-picker :value="termForm.fontColor" :show-alpha="false" :disabled="!termForm.personalize" size="small" style="width: 88px" @update:value="(v: string) => { termForm.fontColor = v }" />
+                  <FColorPicker :value="termForm.fontColor" :show-alpha="false" :disabled="!termForm.personalize" size="small" style="width: 88px" @update:value="(v: string) => { termForm.fontColor = v }" />
                 </div>
                 <div class="setting-item">
                   <div class="setting-label">{{ t('settings.termBgColor') }}</div>
-                  <n-color-picker :value="termForm.bgColor" :show-alpha="false" :disabled="!termForm.personalize" size="small" style="width: 88px" @update:value="(v: string) => { termForm.bgColor = v }" />
+                  <FColorPicker :value="termForm.bgColor" :show-alpha="false" :disabled="!termForm.personalize" size="small" style="width: 88px" @update:value="(v: string) => { termForm.bgColor = v }" />
                 </div>
                 <div class="setting-item">
                   <div class="setting-label">{{ t('settings.termBgOpacity') }}</div>
                   <div style="display: flex; align-items: center; gap: 8px;">
-                    <n-slider :value="termForm.bgOpacity" :min="0" :max="100" :disabled="!termForm.personalize" style="width: 160px" @update:value="(v: number) => { termForm.bgOpacity = v }" />
+                    <FSlider :value="termForm.bgOpacity" :min="0" :max="100" :disabled="!termForm.personalize" style="width: 160px" @update:value="(v: number) => { termForm.bgOpacity = v }" />
                     <span style="font-size: 12px; color: var(--icon-color); width: 36px;">{{ termForm.bgOpacity }}%</span>
                   </div>
                 </div>
                 <div class="setting-item">
                   <div class="setting-label">{{ t('settings.termBgImage') }}<span class="setting-desc">{{ t('settings.bgImageDesc') }}</span></div>
                   <div style="display: flex; align-items: center; gap: 8px; max-width: 300px;">
-                    <n-button size="small" :disabled="!termForm.personalize" @click="handlePickTermBgImage">{{ t('settings.pickImage') }}</n-button>
-                    <n-button v-if="termForm.bgImage" size="small" :disabled="!termForm.personalize" @click="termForm.bgImage = ''">{{ t('common.clear') }}</n-button>
+                    <FButton size="small" :disabled="!termForm.personalize" @click="handlePickTermBgImage">{{ t('settings.pickImage') }}</FButton>
+                    <FButton v-if="termForm.bgImage" size="small" :disabled="!termForm.personalize" @click="termForm.bgImage = ''">{{ t('common.clear') }}</FButton>
                     <span v-if="termForm.bgImage" style="font-size: 12px; color: var(--icon-color); max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" :title="termForm.bgImage">{{ termForm.bgImage }}</span>
                     <span v-else style="font-size: 12px; color: var(--icon-color);">{{ t('common.none') }}</span>
                   </div>
                 </div>
                 <div class="setting-item">
                   <div class="setting-label">{{ t('settings.font') }}</div>
-                  <n-auto-complete :value="termForm.fontFamily" :options="fontOptions" :disabled="!termForm.personalize" size="small" placeholder="Cascadia Code" style="width: 200px" @update:value="(v: string) => { termForm.fontFamily = v }" />
+                  <FAutoComplete :value="termForm.fontFamily" :options="fontOptions" :disabled="!termForm.personalize" size="small" placeholder="Cascadia Code" style="width: 200px" @update:value="(v: string) => { termForm.fontFamily = v }" />
                 </div>
                 <div class="setting-item">
                   <div class="setting-label">{{ t('settings.fontSize') }}</div>
                   <div style="display: flex; align-items: center; gap: 6px;">
-                    <n-input-number :value="termForm.fontSize" :min="10" :max="32" :disabled="!termForm.personalize" size="small" style="width: 90px" @update:value="(v: number | null) => { if (v !== null) termForm.fontSize = v }" />
+                    <FInputNumber :value="termForm.fontSize" :min="10" :max="32" :disabled="!termForm.personalize" size="small" style="width: 90px" @update:value="(v: number | null) => { if (v !== null) termForm.fontSize = v }" />
                     <span style="font-size: 12px; color: var(--icon-color);">px</span>
                   </div>
                 </div>
                 <div class="setting-item">
                   <div class="setting-label">{{ t('settings.lineHeight') }}</div>
                   <div style="display: flex; align-items: center; gap: 8px;">
-                    <n-slider :value="termForm.lineHeight" :min="0.8" :max="2" :step="0.05" :disabled="!termForm.personalize" style="width: 160px" @update:value="(v: number) => { termForm.lineHeight = v }" />
+                    <FSlider :value="termForm.lineHeight" :min="0.8" :max="2" :step="0.05" :disabled="!termForm.personalize" style="width: 160px" @update:value="(v: number) => { termForm.lineHeight = v }" />
                     <span style="font-size: 12px; color: var(--icon-color); width: 36px;">{{ termForm.lineHeight.toFixed(2) }}</span>
                   </div>
                 </div>
                 <div class="setting-item">
                   <div class="setting-label">{{ t('settings.copyOnSelect') }}</div>
-                  <n-switch :value="termForm.copyOnSelect" size="small" @update:value="(v: boolean) => { termForm.copyOnSelect = v }" />
+                  <FSwitch :value="termForm.copyOnSelect" size="small" @update:value="(v: boolean) => { termForm.copyOnSelect = v }" />
                 </div>
                 <div class="setting-item">
                   <div class="setting-label">{{ t('settings.cursorBlink') }}</div>
-                  <n-switch :value="termForm.cursorBlink" size="small" :disabled="!termForm.personalize" @update:value="(v: boolean) => { termForm.cursorBlink = v }" />
+                  <FSwitch :value="termForm.cursorBlink" size="small" :disabled="!termForm.personalize" @update:value="(v: boolean) => { termForm.cursorBlink = v }" />
                 </div>
                 <div class="setting-item">
                   <div class="setting-label">{{ t('settings.cursorStyle') }}</div>
-                  <n-select :value="termForm.cursorStyle" :options="cursorStyleOptions" :disabled="!termForm.personalize" size="small" style="width: 140px" @update:value="(v: string) => { termForm.cursorStyle = v }" />
+                  <FSelect :value="termForm.cursorStyle" :options="cursorStyleOptions" :disabled="!termForm.personalize" size="small" style="width: 140px" @update:value="(v: string) => { termForm.cursorStyle = v }" />
                 </div>
               </div>
               <div class="setting-item" style="margin-top: 4px;">
                 <div class="setting-label">{{ t('settings.scrollback') }}<span class="setting-desc">{{ t('settings.scrollbackDesc') }}</span></div>
                 <div style="display: flex; align-items: center; gap: 6px;">
-                  <n-input-number :value="termForm.scrollback" :min="100" :max="100000" size="small" style="width: 110px" @update:value="(v: number | null) => { if (v !== null) termForm.scrollback = v }" />
+                  <FInputNumber :value="termForm.scrollback" :min="100" :max="100000" size="small" style="width: 110px" @update:value="(v: number | null) => { if (v !== null) termForm.scrollback = v }" />
                   <span style="font-size: 12px; color: var(--icon-color);">{{ t('settings.rows') }}</span>
                 </div>
               </div>
             </div>
             <div class="term-actions">
               <span v-if="termError" class="term-error">{{ termError }}</span>
-              <n-button size="small" @click="resetTermForm">{{ t('settings.reset') }}</n-button>
-              <n-button size="small" @click="cancelTermForm">{{ t('common.cancel') }}</n-button>
-              <n-button size="small" type="primary" @click="confirmTermForm">{{ t('common.confirm') }}</n-button>
+              <FButton size="small" @click="resetTermForm">{{ t('settings.reset') }}</FButton>
+              <FButton size="small" @click="cancelTermForm">{{ t('common.cancel') }}</FButton>
+              <FButton size="small" type="primary" @click="confirmTermForm">{{ t('common.confirm') }}</FButton>
             </div>
           </div>
           <div v-if="activeNav === 'fileEditing'">
             <div class="setting-item">
               <div class="setting-label">{{ t('settings.autoSave') }}</div>
-              <n-switch :value="autoSave" size="small" @update:value="handleAutoSaveChange" />
+              <FSwitch :value="autoSave" size="small" @update:value="handleAutoSaveChange" />
             </div>
             <div class="setting-item" style="margin-top: 4px;">
               <div class="setting-label">{{ t('settings.autoSaveInterval') }}</div>
@@ -691,14 +711,11 @@ watch(() => props.show, (val) => { if (val) { loadConfig() } })
           <div v-if="activeNav === 'tabs'">
             <div class="setting-item">
               <div class="setting-label">{{ t('settings.tabDirection') }}</div>
-              <n-radio-group :value="tabOrientation" size="small" @update:value="handleTabOrientationChange">
-                <n-radio-button value="horizontal">{{ t('settings.horizontal') }}</n-radio-button>
-                <n-radio-button value="vertical">{{ t('settings.vertical') }}</n-radio-button>
-              </n-radio-group>
+              <FRadioGroup :value="tabOrientation" :options="tabOrientationOptions" size="small" @update:value="handleTabOrientationChange" />
             </div>
             <div class="setting-item" style="margin-top: 12px;">
               <div class="setting-label">{{ t('settings.noCloseConfirm') }}</div>
-              <n-checkbox :checked="closeNoConfirm" @update:checked="handleCloseNoConfirmChange" />
+              <FCheckbox :checked="closeNoConfirm" @update:checked="handleCloseNoConfirmChange" />
             </div>
           </div>
           <!-- MCP 服务: 开关/状态 + 连接 + 危险拦截 + 执行参数 + 危险字典 + 审计日志 -->
@@ -706,13 +723,13 @@ watch(() => props.show, (val) => { if (val) { loadConfig() } })
             <div class="setting-item">
               <div class="setting-label">{{ t('mcp.enable') }}<span class="setting-desc">{{ t('mcp.enableDesc') }}</span></div>
               <div style="display: flex; align-items: center; gap: 10px; flex-shrink: 0;">
-                <n-tag :type="mcpStateType" size="small" round>{{ mcpStateText }}</n-tag>
-                <n-switch :value="mcpStatus.enabled" :loading="mcpSwitching" size="small" @update:value="handleMcpToggle" />
-                <n-button size="small" :type="mcpStatus.state === 'paused' ? 'primary' : 'default'" :disabled="mcpStatus.state === 'stopped'"
+                <FBadge :type="mcpStateType" size="small" round>{{ mcpStateText }}</FBadge>
+                <FSwitch :value="mcpStatus.enabled" :loading="mcpSwitching" size="small" @update:value="handleMcpToggle" />
+                <FButton size="small" :type="mcpStatus.state === 'paused' ? 'primary' : 'default'" :disabled="mcpStatus.state === 'stopped'"
                           :title="mcpStatus.state === 'paused' ? t('mcp.resume') : t('mcp.pause')"
                           @click="mcpStatus.state === 'paused' ? handleMcpResume() : handleMcpPause()">
-                  <template #icon><n-icon :size="13" :component="mcpStatus.state === 'paused' ? PlayOutline : PauseOutline" /></template>
-                </n-button>
+                  <template #icon><FIcon :size="13" :component="mcpStatus.state === 'paused' ? PlayOutline : PauseOutline" /></template>
+                </FButton>
               </div>
             </div>
 
@@ -722,14 +739,14 @@ watch(() => props.show, (val) => { if (val) { loadConfig() } })
               <div class="mcp-conn-row">
                 <span class="mcp-conn-label">URL</span>
                 <span class="mcp-conn-value mono">{{ mcpStatus.url || '--' }}</span>
-                <n-button text size="small" @click="copyText(mcpStatus.url)"><n-icon :size="14" :component="CopyOutline" /></n-button>
+                <FButton text size="small" @click="copyText(mcpStatus.url)"><FIcon :size="14" :component="CopyOutline" /></FButton>
               </div>
               <div class="mcp-conn-row">
                 <span class="mcp-conn-label">{{ t('mcp.tokenLabel') }}</span>
                 <span class="mcp-conn-value mono">{{ maskedToken(mcpStatus.token) || '--' }}</span>
-                <n-button text size="small" @click="mcpShowToken = !mcpShowToken">{{ mcpShowToken ? t('mcp.hide') : t('mcp.show') }}</n-button>
-                <n-button text size="small" @click="copyText(mcpStatus.token)"><n-icon :size="14" :component="CopyOutline" /></n-button>
-                <n-button text size="small" :title="t('mcp.resetToken')" @click="handleMcpResetToken"><n-icon :size="14" :component="RefreshOutline" /></n-button>
+                <FButton text size="small" @click="mcpShowToken = !mcpShowToken">{{ mcpShowToken ? t('mcp.hide') : t('mcp.show') }}</FButton>
+                <FButton text size="small" @click="copyText(mcpStatus.token)"><FIcon :size="14" :component="CopyOutline" /></FButton>
+                <FButton text size="small" :title="t('mcp.resetToken')" @click="handleMcpResetToken"><FIcon :size="14" :component="RefreshOutline" /></FButton>
               </div>
               <div class="mcp-hint">{{ t('mcp.connDesc') }}</div>
             </div>
@@ -746,25 +763,25 @@ watch(() => props.show, (val) => { if (val) { loadConfig() } })
               <div class="mcp-block-title">{{ t('mcp.execTuning') }}</div>
               <div class="setting-item">
                 <div class="setting-label">{{ t('mcp.opDelay') }}<span class="setting-desc">{{ t('mcp.opDelayDesc') }}</span></div>
-                <n-input-number v-model:value="mcpTuning.opDelayMs" size="small" :min="0" :max="10000" :step="100" style="width: 120px; flex-shrink: 0" />
+                <FInputNumber v-model:value="mcpTuning.opDelayMs" size="small" :min="0" :max="10000" :step="100" style="width: 120px; flex-shrink: 0" />
               </div>
               <div class="setting-item">
                 <div class="setting-label">{{ t('mcp.batchInterval') }}<span class="setting-desc">{{ t('mcp.batchIntervalDesc') }}</span></div>
-                <n-input-number v-model:value="mcpTuning.batchIntervalMs" size="small" :min="50" :max="10000" :step="50" style="width: 120px; flex-shrink: 0" />
+                <FInputNumber v-model:value="mcpTuning.batchIntervalMs" size="small" :min="50" :max="10000" :step="50" style="width: 120px; flex-shrink: 0" />
               </div>
               <div class="setting-item">
                 <div class="setting-label">{{ t('mcp.auditRetention') }}<span class="setting-desc">{{ t('mcp.auditRetentionDesc') }}</span></div>
-                <n-input-number v-model:value="mcpTuning.auditRetentionDays" size="small" :min="1" :max="365" style="width: 120px; flex-shrink: 0" />
+                <FInputNumber v-model:value="mcpTuning.auditRetentionDays" size="small" :min="1" :max="365" style="width: 120px; flex-shrink: 0" />
               </div>
               <div class="setting-item">
                 <div class="setting-label">{{ t('mcp.terminalReadMax') }}<span class="setting-desc">{{ t('mcp.terminalReadMaxDesc') }}</span></div>
-                <n-input-number v-model:value="mcpTuning.terminalReadMaxKB" size="small" :min="1" :max="256" style="width: 120px; flex-shrink: 0" />
+                <FInputNumber v-model:value="mcpTuning.terminalReadMaxKB" size="small" :min="1" :max="256" style="width: 120px; flex-shrink: 0" />
               </div>
               <div class="mcp-actions">
-                <n-button size="small" type="primary" :loading="mcpTuningSaving" @click="handleMcpSaveTuning">
-                  <template #icon><n-icon :size="13" :component="SaveOutline" /></template>
+                <FButton size="small" type="primary" :loading="mcpTuningSaving" @click="handleMcpSaveTuning">
+                  <template #icon><FIcon :size="13" :component="SaveOutline" /></template>
                   {{ t('mcp.saveTuning') }}
-                </n-button>
+                </FButton>
               </div>
             </div>
 
@@ -772,7 +789,7 @@ watch(() => props.show, (val) => { if (val) { loadConfig() } })
             <div class="mcp-block">
               <div class="mcp-block-title">{{ t('mcp.dangerousDict') }}</div>
               <div class="mcp-hint" style="margin-bottom: 8px">{{ t('mcp.dangerousDictDesc') }}</div>
-              <n-input
+              <FInput
                 v-model:value="mcpDangerousText"
                 type="textarea"
                 size="small"
@@ -783,14 +800,14 @@ watch(() => props.show, (val) => { if (val) { loadConfig() } })
               <div class="mcp-actions">
                 <span class="mcp-hint">{{ t('mcp.dangerousCount', { count: mcpDangerousCount() }) }}</span>
                 <div class="mcp-btn-group">
-                  <n-button size="small" :disabled="mcpDangerousSaving" @click="handleMcpSaveDangerous(true)">
-                    <template #icon><n-icon :size="13" :component="RefreshOutline" /></template>
+                  <FButton size="small" :disabled="mcpDangerousSaving" @click="handleMcpSaveDangerous(true)">
+                    <template #icon><FIcon :size="13" :component="RefreshOutline" /></template>
                     {{ t('mcp.restoreDefault') }}
-                  </n-button>
-                  <n-button size="small" type="primary" :loading="mcpDangerousSaving" @click="handleMcpSaveDangerous()">
-                    <template #icon><n-icon :size="13" :component="SaveOutline" /></template>
+                  </FButton>
+                  <FButton size="small" type="primary" :loading="mcpDangerousSaving" @click="handleMcpSaveDangerous()">
+                    <template #icon><FIcon :size="13" :component="SaveOutline" /></template>
                     {{ t('mcp.saveTuning') }}
-                  </n-button>
+                  </FButton>
                 </div>
               </div>
             </div>
@@ -807,10 +824,10 @@ watch(() => props.show, (val) => { if (val) { loadConfig() } })
                     @click="mcpRiskFilter = opt.key as any"
                   >{{ opt.label }}</button>
                 </div>
-                <n-button size="small" quaternary :loading="mcpPdfExporting" @click="handleMcpExportPdf">
-                  <template #icon><n-icon :size="13" :component="DocumentTextOutline" /></template>
+                <FButton size="small" quaternary :loading="mcpPdfExporting" @click="handleMcpExportPdf">
+                  <template #icon><FIcon :size="13" :component="DocumentTextOutline" /></template>
                   PDF
-                </n-button>
+                </FButton>
               </div>
               <div class="mcp-log-list">
                 <div v-if="mcpFilteredLogs.length === 0" class="mcp-hint" style="padding: 12px 0; text-align: center">
@@ -825,10 +842,10 @@ watch(() => props.show, (val) => { if (val) { loadConfig() } })
                   <div class="mcp-log-line1">
                     <span class="mcp-log-ts">{{ log.ts }}</span>
                     <span class="mcp-log-source">{{ mcpSourceText(log.source) }}</span>
-                    <n-tag :type="mcpRiskType(log.risk)" size="small">{{ mcpRiskText(log.risk) }}</n-tag>
-                    <n-tag :type="mcpDecisionType(log.decision)" size="small">{{ mcpDecisionText(log.decision) }}</n-tag>
+                    <FBadge :type="mcpRiskType(log.risk)" size="small">{{ mcpRiskText(log.risk) }}</FBadge>
+                    <FBadge :type="mcpDecisionType(log.decision)" size="small">{{ mcpDecisionText(log.decision) }}</FBadge>
                     <span class="mcp-log-action">{{ log.action }}</span>
-                    <n-icon v-if="log.detail" :size="12" :component="ChevronDownOutline" class="mcp-log-chev" :class="{ expanded: mcpLogExpanded[log.id] }" />
+                    <FIcon v-if="log.detail" :size="12" :component="ChevronDownOutline" class="mcp-log-chev" :class="{ expanded: mcpLogExpanded[log.id] }" />
                   </div>
                   <div class="mcp-log-subject">{{ log.subject }}</div>
                   <pre v-if="log.detail && mcpLogExpanded[log.id]" class="mcp-log-detail">{{ log.detail }}</pre>
@@ -838,28 +855,28 @@ watch(() => props.show, (val) => { if (val) { loadConfig() } })
           </div>
           <div v-if="activeNav === 'about'">
             <div class="about-item"><span class="about-label">{{ t('settings.aboutName') }}</span><span class="about-value">AceShell</span></div>
-            <div class="about-item"><span class="about-label">{{ t('settings.aboutVersion') }}</span><span class="about-value"><n-tag size="tiny" type="info">v{{ appVersion }}</n-tag></span></div>
+            <div class="about-item"><span class="about-label">{{ t('settings.aboutVersion') }}</span><span class="about-value"><FBadge size="tiny" type="info">v{{ appVersion }}</FBadge></span></div>
             <div class="about-item"><span class="about-label">{{ t('settings.aboutDesc') }}</span><span class="about-value">{{ t('settings.descValue') }}</span></div>
-            <div class="about-item"><span class="about-label">{{ t('settings.aboutTech') }}</span><span class="about-value">Go + Wails v3 + Vue 3 + TypeScript</span></div>
+            <div class="about-item"><span class="about-label">{{ t('settings.aboutTech') }}</span><span class="about-value">Go + Wails v3 + Vue 3 + TypeScript + Fluent UI</span></div>
             <div class="about-item"><span class="about-label">{{ t('settings.aboutFeatures') }}</span><span class="about-value">{{ t('settings.featuresValue') }}</span></div>
             <div class="about-item"><span class="about-label">{{ t('settings.aboutHomepage') }}</span>
               <span class="about-link" @click="openExternal('https://github.com/dingtongbin/AceShell')">
-                <n-icon :size="13" :component="LogoGithub" /> github.com/dingtongbin/AceShell
+                <FIcon :size="13" :component="LogoGithub" /> github.com/dingtongbin/AceShell
               </span>
             </div>
             <div class="about-item"><span class="about-label">{{ t('settings.aboutBlog') }}</span>
               <span class="about-link" @click="openExternal('https://dingtongbin.cn/')">
-                <n-icon :size="13" :component="GlobeOutline" /> dingtongbin.cn
+                <FIcon :size="13" :component="GlobeOutline" /> dingtongbin.cn
               </span>
             </div>
             <div class="about-item"><span class="about-label">{{ t('settings.aboutCopyright') }}</span>
               <span class="about-value">{{ t('settings.copyrightValue') }}</span>
             </div>
-            <div class="about-item"><span class="about-label">{{ t('settings.aboutLicense') }}</span><span class="about-value"><n-tag size="tiny" type="warning">GPL-3.0</n-tag></span></div>
+            <div class="about-item"><span class="about-label">{{ t('settings.aboutLicense') }}</span><span class="about-value"><FBadge size="tiny" type="warning">GPL-3.0</FBadge></span></div>
           </div>
       </div>
     </div>
-  </n-modal>
+  </FModal>
 </template>
 
 <style scoped>
@@ -969,7 +986,7 @@ watch(() => props.show, (val) => { if (val) { loadConfig() } })
 }
 .about-label {
   font-size: 12px;
-  color: #999;
+  color: var(--icon-color);
   width: 64px;
   flex-shrink: 0;
 }
@@ -1001,8 +1018,8 @@ watch(() => props.show, (val) => { if (val) { loadConfig() } })
   background: var(--panel-bg, rgba(128, 128, 128, 0.06));
 }
 /* 操作按钮禁止收缩: 空间不足时整行换行, 杜绝溢出弹窗导致点不到 */
-.plugin-card .n-button,
-.plugin-card .n-switch {
+.plugin-card .f-button,
+.plugin-card .f-switch-wrap {
   flex-shrink: 0;
 }
 .plugin-card-icon {

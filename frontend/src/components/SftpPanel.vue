@@ -1,8 +1,6 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, nextTick, h } from 'vue'
-import { NIcon, NButton, NInput, NModal, NProgress, NDropdown, useMessage } from 'naive-ui'
+import { ref, onMounted, onUnmounted, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
-import type { DropdownOption } from 'naive-ui'
 import {
   FolderOutline, DocumentOutline, ArrowUpOutline, RefreshOutline, EyeOutline,
   CreateOutline, TrashOutline, CloudUploadOutline, CloudDownloadOutline, HomeOutline,
@@ -15,6 +13,14 @@ import { Copy } from '../../bindings/changeme/internal/services/clipboardservice
 import { Events } from '@wailsio/runtime'
 import hljs from 'highlight.js'
 import 'highlight.js/styles/vs2015.css'
+import { useMessage } from '../composables/useMessage'
+import FIcon from './fluent/FIcon.vue'
+import FButton from './fluent/FButton.vue'
+import FInput from './fluent/FInput.vue'
+import FModal from './fluent/FModal.vue'
+import FProgress from './fluent/FProgress.vue'
+import FContextMenu from './fluent/FContextMenu.vue'
+import type { FMenuItem } from './fluent/types'
 
 const message = useMessage()
 const { t } = useI18n()
@@ -72,7 +78,7 @@ async function confirmNameDlg() {
 
 // 右键菜单
 const ctxShow = ref(false); const ctxX = ref(0); const ctxY = ref(0)
-const ctxOptions = ref<DropdownOption[]>([])
+const ctxOptions = ref<FMenuItem[]>([])
 const ctxSide = ref('')
 const ctxTarget = ref<FileInfo | null>(null)
 const showPreview = ref(false); const previewFile = ref(''); const previewUrl = ref(''); const previewType = ref<'image' | 'video' | ''>('')
@@ -299,31 +305,27 @@ async function onDrop(e: DragEvent, side: string) {
 }
 
 // 右键菜单
-function ctxIcon(icon: any) {
-  return () => h(NIcon, { size: 14 }, { default: () => h(icon) })
-}
-
-function buildMenuOptions(f: FileInfo, side: string): DropdownOption[] {
-  const items: DropdownOption[] = []
+function buildMenuOptions(f: FileInfo, side: string): FMenuItem[] {
+  const items: FMenuItem[] = []
   if (!f.isDir) {
-    if (side === 'remote') items.push({ label: t('sftpPanel.menuDownload'), key: 'download', icon: ctxIcon(CloudDownloadOutline) })
-    items.push({ label: t('sftpPanel.menuView'), key: 'view', icon: ctxIcon(EyeOutline) })
-    items.push({ label: t('sftpPanel.menuRename'), key: 'rename', icon: ctxIcon(PencilOutline) })
+    if (side === 'remote') items.push({ label: t('sftpPanel.menuDownload'), key: 'download', icon: CloudDownloadOutline })
+    items.push({ label: t('sftpPanel.menuView'), key: 'view', icon: EyeOutline })
+    items.push({ label: t('sftpPanel.menuRename'), key: 'rename', icon: PencilOutline })
     if (isEditable(f.name)) {
-      items.push({ label: t('sftpPanel.menuEdit'), key: 'edit', icon: ctxIcon(CodeSlashOutline) })
-      items.push({ label: t('sftpPanel.menuOpen'), key: 'open', icon: ctxIcon(OpenOutline) })
-      items.push({ label: t('sftpPanel.menuOpenEditor'), key: 'open-editor', icon: ctxIcon(CreateOutline) })
+      items.push({ label: t('sftpPanel.menuEdit'), key: 'edit', icon: CodeSlashOutline })
+      items.push({ label: t('sftpPanel.menuOpen'), key: 'open', icon: OpenOutline })
+      items.push({ label: t('sftpPanel.menuOpenEditor'), key: 'open-editor', icon: CreateOutline })
     }
-    items.push({ label: t('sftpPanel.menuCopyPath'), key: 'copy-path', icon: ctxIcon(CopyOutline) })
+    items.push({ label: t('sftpPanel.menuCopyPath'), key: 'copy-path', icon: CopyOutline })
   } else {
-    items.push({ label: t('sftpPanel.menuNewFile'), key: 'new-file', icon: ctxIcon(DocumentOutline) })
-    items.push({ label: t('sftpPanel.menuNewDir'), key: 'new-dir', icon: ctxIcon(AddCircleOutline) })
-    items.push({ label: t('sftpPanel.menuEnter'), key: 'enter', icon: ctxIcon(FolderOpenOutline) })
-    items.push({ label: t('sftpPanel.menuRename'), key: 'rename', icon: ctxIcon(PencilOutline) })
-    items.push({ label: t('sftpPanel.menuCopyPath'), key: 'copy-path', icon: ctxIcon(CopyOutline) })
+    items.push({ label: t('sftpPanel.menuNewFile'), key: 'new-file', icon: DocumentOutline })
+    items.push({ label: t('sftpPanel.menuNewDir'), key: 'new-dir', icon: AddCircleOutline })
+    items.push({ label: t('sftpPanel.menuEnter'), key: 'enter', icon: FolderOpenOutline })
+    items.push({ label: t('sftpPanel.menuRename'), key: 'rename', icon: PencilOutline })
+    items.push({ label: t('sftpPanel.menuCopyPath'), key: 'copy-path', icon: CopyOutline })
   }
   items.push({ type: 'divider', key: 'd' })
-  items.push({ label: t('sftpPanel.menuDelete'), key: 'delete', icon: ctxIcon(TrashOutline) })
+  items.push({ label: t('sftpPanel.menuDelete'), key: 'delete', icon: TrashOutline })
   return items
 }
 
@@ -596,11 +598,11 @@ onMounted(async () => {
       <div class="sftp-pane" :style="{ width: splitLeft + '%' }" @dragover.prevent @drop="(e: DragEvent) => onDrop(e, 'local')">
         <div class="pane-header">{{ t('sftpPanel.localFiles') }}</div>
         <div class="pane-toolbar">
-          <n-button size="tiny" quaternary @click="loadLocal('.')"><n-icon :size="14" :component="HomeOutline" /></n-button>
-          <n-button size="tiny" quaternary @click="goUpLocal"><n-icon :size="14" :component="ArrowUpOutline" /></n-button>
-          <n-button size="tiny" quaternary @click="loadLocal()"><n-icon :size="14" :component="RefreshOutline" /></n-button>
-          <n-input v-model:value="localPathInput" size="tiny" style="flex:1;margin:0 4px" @keyup.enter="loadLocal(localPathInput)" />
-          <n-button size="tiny" quaternary @click="doUploadPicker"><n-icon :size="14" :component="CloudUploadOutline" /></n-button>
+          <FButton size="tiny" quaternary icon-only @click="loadLocal('.')"><FIcon :size="14" :component="HomeOutline" /></FButton>
+          <FButton size="tiny" quaternary icon-only @click="goUpLocal"><FIcon :size="14" :component="ArrowUpOutline" /></FButton>
+          <FButton size="tiny" quaternary icon-only @click="loadLocal()"><FIcon :size="14" :component="RefreshOutline" /></FButton>
+          <FInput v-model:value="localPathInput" size="tiny" style="flex:1;margin:0 4px" @keyup.enter="loadLocal(localPathInput)" />
+          <FButton size="tiny" quaternary icon-only @click="doUploadPicker"><FIcon :size="14" :component="CloudUploadOutline" /></FButton>
         </div>
         <div class="pane-list">
           <div v-if="localLoading" class="list-status">{{ t('sftpPanel.loading') }}</div>
@@ -608,11 +610,11 @@ onMounted(async () => {
             @dragstart="(e: DragEvent) => onDragStart(e, 'local', f)"
             @contextmenu="(e: MouseEvent) => openContextMenu(e, 'local', f)"
             @dblclick="f.isDir ? openLocal(f) : doUploadFile(f)">
-            <n-icon :size="14" :component="f.isDir ? FolderOutline : DocumentOutline" :style="{ color: f.isDir ? 'var(--proto-ssh)' : 'var(--proto-default)' }" />
+            <FIcon :size="14" :component="f.isDir ? FolderOutline : DocumentOutline" :style="{ color: f.isDir ? 'var(--proto-ssh)' : 'var(--proto-default)' }" />
             <span class="fname">{{ f.name }}</span>
             <span class="fsize">{{ f.isDir ? '' : formatSize(f.size) }}</span>
             <span class="fact">
-              <n-button v-if="!f.isDir && (isImage(f.name) || isVideo(f.name))" size="tiny" quaternary @click.stop="openPreview(f, 'local')"><n-icon :size="13" :component="EyeOutline" /></n-button>
+              <FButton v-if="!f.isDir && (isImage(f.name) || isVideo(f.name))" size="tiny" quaternary icon-only @click.stop="openPreview(f, 'local')"><FIcon :size="13" :component="EyeOutline" /></FButton>
             </span>
           </div>
         </div>
@@ -623,12 +625,12 @@ onMounted(async () => {
       <div class="sftp-pane" :id="'sftp-remote-drop-' + props.tabId" data-file-drop-target style="flex:1" @dragover.prevent @drop="(e: DragEvent) => onDrop(e, 'remote')">
         <div class="pane-header">{{ t('sftpPanel.remoteServer') }}</div>
         <div class="pane-toolbar">
-          <n-button size="tiny" quaternary @click="loadRemote('/')"><n-icon :size="14" :component="HomeOutline" /></n-button>
-          <n-button size="tiny" quaternary @click="goUp"><n-icon :size="14" :component="ArrowUpOutline" /></n-button>
-          <n-button size="tiny" quaternary @click="loadRemote()"><n-icon :size="14" :component="RefreshOutline" /></n-button>
-          <n-input v-model:value="pathInput" size="tiny" style="flex:1;margin:0 4px" @keyup.enter="loadRemote(pathInput)" />
-          <n-button size="tiny" quaternary @click="showMkdir = true"><n-icon :size="14" :component="FolderOutline" /></n-button>
-          <n-button size="tiny" quaternary @click="doUploadPicker"><n-icon :size="14" :component="CloudUploadOutline" /></n-button>
+          <FButton size="tiny" quaternary icon-only @click="loadRemote('/')"><FIcon :size="14" :component="HomeOutline" /></FButton>
+          <FButton size="tiny" quaternary icon-only @click="goUp"><FIcon :size="14" :component="ArrowUpOutline" /></FButton>
+          <FButton size="tiny" quaternary icon-only @click="loadRemote()"><FIcon :size="14" :component="RefreshOutline" /></FButton>
+          <FInput v-model:value="pathInput" size="tiny" style="flex:1;margin:0 4px" @keyup.enter="loadRemote(pathInput)" />
+          <FButton size="tiny" quaternary icon-only @click="showMkdir = true"><FIcon :size="14" :component="FolderOutline" /></FButton>
+          <FButton size="tiny" quaternary icon-only @click="doUploadPicker"><FIcon :size="14" :component="CloudUploadOutline" /></FButton>
         </div>
         <div class="pane-list">
           <div v-if="remoteLoading" class="list-status">{{ t('sftpPanel.loading') }}</div>
@@ -636,14 +638,14 @@ onMounted(async () => {
             @dragstart="(e: DragEvent) => onDragStart(e, 'remote', f)"
             @contextmenu="(e: MouseEvent) => openContextMenu(e, 'remote', f)"
             @dblclick="isEditable(f.name) ? (f.isDir ? openRemote(f) : openEditor(f)) : (f.isDir ? openRemote(f) : openPreview(f, 'remote'))">
-            <n-icon :size="14" :component="f.isDir ? FolderOutline : DocumentOutline" :style="{ color: f.isDir ? 'var(--proto-ssh)' : 'var(--proto-default)' }" />
+            <FIcon :size="14" :component="f.isDir ? FolderOutline : DocumentOutline" :style="{ color: f.isDir ? 'var(--proto-ssh)' : 'var(--proto-default)' }" />
             <span class="fname">{{ f.name }}</span>
             <span class="fsize">{{ f.isDir ? '' : formatSize(f.size) }}</span>
             <span class="fact">
-              <n-button v-if="!f.isDir && (isImage(f.name) || isVideo(f.name))" size="tiny" quaternary @click.stop="openPreview(f, 'remote')"><n-icon :size="13" :component="EyeOutline" /></n-button>
-              <n-button v-if="!f.isDir && isEditable(f.name)" size="tiny" quaternary @click.stop="openEditor(f)"><n-icon :size="13" :component="CreateOutline" /></n-button>
-              <n-button size="tiny" quaternary @click.stop="doDownload(f)"><n-icon :size="13" :component="CloudDownloadOutline" /></n-button>
-              <n-button size="tiny" quaternary @click.stop="confirmDelete(f, 'remote')"><n-icon :size="13" :component="TrashOutline" /></n-button>
+              <FButton v-if="!f.isDir && (isImage(f.name) || isVideo(f.name))" size="tiny" quaternary icon-only @click.stop="openPreview(f, 'remote')"><FIcon :size="13" :component="EyeOutline" /></FButton>
+              <FButton v-if="!f.isDir && isEditable(f.name)" size="tiny" quaternary icon-only @click.stop="openEditor(f)"><FIcon :size="13" :component="CreateOutline" /></FButton>
+              <FButton size="tiny" quaternary icon-only @click.stop="doDownload(f)"><FIcon :size="13" :component="CloudDownloadOutline" /></FButton>
+              <FButton size="tiny" quaternary icon-only @click.stop="confirmDelete(f, 'remote')"><FIcon :size="13" :component="TrashOutline" /></FButton>
             </span>
           </div>
         </div>
@@ -657,43 +659,43 @@ onMounted(async () => {
     <div class="tbar" :style="{ height: transferHeight + 'px' }">
       <div class="tbar-header">
         <span>{{ t('sftpPanel.transferList', { count: transfers.length }) }}</span>
-        <n-button size="tiny" quaternary @click="clearDoneTransfers">{{ t('sftpPanel.clearDone') }}</n-button>
+        <FButton size="tiny" quaternary @click="clearDoneTransfers">{{ t('sftpPanel.clearDone') }}</FButton>
       </div>
       <div class="tbar-body">
         <div v-if="!transfers.length" class="tbar-empty">{{ t('sftpPanel.noTransfer') }}</div>
         <div v-for="tr in transfers" :key="tr.id" class="trow">
           <span class="tname">{{ tr.direction }} {{ tr.name }}</span>
-          <n-progress :percentage="tr.percent" :height="4" :show-text="false" style="flex:1;margin:0 6px" :color="tr.status === 'error' ? 'var(--danger-color)' : tr.status === 'cancelled' ? 'var(--warning-color)' : 'var(--proto-ssh)'" />
+          <FProgress :percentage="tr.percent" :height="4" :show-text="false" style="flex:1;margin:0 6px" :color="tr.status === 'error' ? 'var(--danger-color)' : tr.status === 'cancelled' ? 'var(--warning-color)' : 'var(--proto-ssh)'" />
           <span class="tspeed">{{ tr.speed }}</span>
           <span class="tstatus" :class="'t-' + tr.status">{{ tr.status === 'done' ? '✓' : tr.status === 'error' ? '✗' : tr.status === 'cancelled' ? '⊘' : '' }}</span>
-          <n-button v-if="tr.status === 'transferring'" size="tiny" quaternary @click="cancelTransfer(tr.id)" :title="t('common.cancel')"><n-icon :size="12" :component="TrashOutline" /></n-button>
+          <FButton v-if="tr.status === 'transferring'" size="tiny" quaternary icon-only @click="cancelTransfer(tr.id)" :title="t('common.cancel')"><FIcon :size="12" :component="TrashOutline" /></FButton>
         </div>
       </div>
     </div>
 
     <!-- 新建文件夹弹窗 -->
-    <n-modal v-model:show="showMkdir" :title="t('sftpPanel.menuNewDir')" preset="card" :show-icon="false" style="width:320px" :mask-closable="false">
-      <n-input v-model:value="mkdirName" :placeholder="t('sftpPanel.folderName')" @keyup.enter="doMkdir" />
-      <template #footer><n-button @click="showMkdir = false">{{ t('common.cancel') }}</n-button><n-button type="primary" @click="doMkdir" style="margin-left:8px">{{ t('common.create') }}</n-button></template>
-    </n-modal>
+    <FModal v-model:show="showMkdir" :title="t('sftpPanel.menuNewDir')" width="320px" :mask-closable="false">
+      <FInput v-model:value="mkdirName" :placeholder="t('sftpPanel.folderName')" @keyup.enter="doMkdir" />
+      <template #footer><FButton @click="showMkdir = false">{{ t('common.cancel') }}</FButton><FButton type="primary" @click="doMkdir" style="margin-left:8px">{{ t('common.create') }}</FButton></template>
+    </FModal>
 
     <!-- 名称输入弹窗(新建文件/新建文件夹/重命名) -->
-    <n-modal v-model:show="showNameDlg" :title="nameDlgTitle" preset="card" :show-icon="false" style="width:320px" :mask-closable="false">
-      <n-input v-model:value="nameDlgValue" :placeholder="t('sftpPanel.inputName')" @keyup.enter="confirmNameDlg" />
-      <template #footer><n-button @click="showNameDlg = false">{{ t('common.cancel') }}</n-button><n-button type="primary" @click="confirmNameDlg" style="margin-left:8px">{{ t('common.confirm') }}</n-button></template>
-    </n-modal>
+    <FModal v-model:show="showNameDlg" :title="nameDlgTitle" width="320px" :mask-closable="false">
+      <FInput v-model:value="nameDlgValue" :placeholder="t('sftpPanel.inputName')" @keyup.enter="confirmNameDlg" />
+      <template #footer><FButton @click="showNameDlg = false">{{ t('common.cancel') }}</FButton><FButton type="primary" @click="confirmNameDlg" style="margin-left:8px">{{ t('common.confirm') }}</FButton></template>
+    </FModal>
 
     <!-- 右键菜单 -->
-    <n-dropdown :show="ctxShow" :options="ctxOptions" :x="ctxX" :y="ctxY" placement="bottom-start" @select="handleCtxSelect" @clickoutside="ctxShow = false" />
+    <FContextMenu :show="ctxShow" :x="ctxX" :y="ctxY" :options="ctxOptions" @select="handleCtxSelect" @update:show="ctxShow = $event" />
 
     <!-- 删除确认弹窗 -->
-    <n-modal v-model:show="showDelete" :title="t('sftpPanel.confirmDelete')" preset="card" :show-icon="false" style="width:380px" :mask-closable="false">
+    <FModal v-model:show="showDelete" :title="t('sftpPanel.confirmDelete')" width="380px" :mask-closable="false">
       <p style="margin:0">{{ t('sftpPanel.deleteMsg1') }}<b>{{ delTarget?.name }}</b>{{ t('sftpPanel.deleteMsg2') }}</p>
-      <template #footer><n-button @click="showDelete = false">{{ t('common.cancel') }}</n-button><n-button type="error" @click="doDelete" style="margin-left:8px">{{ t('common.delete') }}</n-button></template>
-    </n-modal>
+      <template #footer><FButton @click="showDelete = false">{{ t('common.cancel') }}</FButton><FButton type="error" @click="doDelete" style="margin-left:8px">{{ t('common.delete') }}</FButton></template>
+    </FModal>
 
     <!-- 编辑弹窗 -->
-    <n-modal v-model:show="showEditor" :title="t('sftpPanel.editFile')" preset="card" :show-icon="false" style="width:820px;max-width:95vw" :mask-closable="false">
+    <FModal v-model:show="showEditor" :title="t('sftpPanel.editFile')" width="820px" :mask-closable="false">
       <div class="editor-meta">
         <span class="editor-path">{{ editPath }}</span>
         <span class="editor-lang">{{ getLang(editFile) }}</span>
@@ -705,27 +707,27 @@ onMounted(async () => {
           <pre ref="editorHlRef" class="editor-hl" v-html="editHtml" />
         </div>
       </div>
-      <template #footer><n-button @click="cancelEditor">{{ t('common.cancel') }}</n-button><n-button type="primary" @click="saveEditor" style="margin-left:8px">{{ t('common.save') }}</n-button></template>
-    </n-modal>
+      <template #footer><FButton @click="cancelEditor">{{ t('common.cancel') }}</FButton><FButton type="primary" @click="saveEditor" style="margin-left:8px">{{ t('common.save') }}</FButton></template>
+    </FModal>
 
     <!-- 编辑器未保存关闭确认 -->
-    <n-modal v-model:show="showEditorCloseConfirm" :title="t('sftpPanel.editorCloseTitle')" preset="dialog" :show-icon="false" style="width: 400px" :mask-closable="false">
+    <FModal v-model:show="showEditorCloseConfirm" :title="t('sftpPanel.editorCloseTitle')" width="400px" :mask-closable="false">
       <div>{{ t('sftpPanel.editorCloseMsg') }}</div>
       <template #action>
-        <n-button @click="showEditorCloseConfirm = false">{{ t('common.cancel') }}</n-button>
-        <n-button type="error" @click="discardEditorChanges">{{ t('sftpPanel.editorDiscard') }}</n-button>
+        <FButton @click="showEditorCloseConfirm = false">{{ t('common.cancel') }}</FButton>
+        <FButton type="error" @click="discardEditorChanges">{{ t('sftpPanel.editorDiscard') }}</FButton>
       </template>
-    </n-modal>
+    </FModal>
 
     <!-- 预览弹窗 -->
-    <n-modal v-model:show="showPreview" :title="previewFile" preset="card" :show-icon="false" style="width:820px;max-width:95vw" :mask-closable="false">
+    <FModal v-model:show="showPreview" :title="previewFile" width="820px" :mask-closable="false">
       <div class="preview-content">
         <img v-if="previewType === 'image'" :src="previewUrl" class="preview-media" @error="() => previewUrl = ''" />
         <video v-else-if="previewType === 'video'" :src="previewUrl" class="preview-media" controls autoplay />
         <div v-else class="preview-unsupported">{{ t('sftpPanel.previewUnsupported') }}</div>
       </div>
-      <template #footer><n-button @click="showPreview = false">{{ t('common.close') }}</n-button></template>
-    </n-modal>
+      <template #footer><FButton @click="showPreview = false">{{ t('common.close') }}</FButton></template>
+    </FModal>
   </div>
 </template>
 

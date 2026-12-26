@@ -49,5 +49,15 @@ export default defineConfig({
       "/plugins": "http://127.0.0.1:8941",
     },
   },
-  plugins: [vue(), wails("./bindings"), hostVueShim()],
+  plugins: [
+    vue({
+      template: {
+        compilerOptions: {
+          isCustomElement: (tag) => tag.startsWith("fluent-"),
+        },
+      },
+    }),
+    wails("./bindings"),
+    hostVueShim(),
+  ],
 });

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { NIcon, NTooltip } from 'naive-ui'
+import FIcon from './fluent/FIcon.vue'
+import FTooltip from './fluent/FTooltip.vue'
 import {
   FolderOutline,
   FolderOpenOutline,
@@ -34,26 +35,26 @@ const emit = defineEmits<{
 <template>
   <div class="left-tool-bar">
     <div class="ltb-top">
-      <n-tooltip placement="right" trigger="hover" :delay="300">
+      <FTooltip placement="right" trigger="hover" :delay="300">
         <template #trigger>
           <div class="ltb-item" :class="{ active: showSession }" @click="emit('toggle-session')">
-            <n-icon :size="24" :component="showSession ? FolderOpenOutline : FolderOutline" />
+            <FIcon :size="24" :component="showSession ? FolderOpenOutline : FolderOutline" />
           </div>
         </template>
         {{ t('common.explorer') }}
-      </n-tooltip>
+      </FTooltip>
       <!-- 插件管理器(VSCode 扩展视图风格) -->
-      <n-tooltip placement="right" trigger="hover" :delay="300">
+      <FTooltip placement="right" trigger="hover" :delay="300">
         <template #trigger>
           <div class="ltb-item" :class="{ active: showPlugins }" @click="emit('toggle-plugins')">
-            <n-icon :size="24" :component="ExtensionPuzzleOutline" />
+            <FIcon :size="24" :component="ExtensionPuzzleOutline" />
           </div>
         </template>
         {{ t('plugins.managerTitle') }}
-      </n-tooltip>
+      </FTooltip>
       <!-- 插件注册的侧栏视图图标(像 VSCode 活动栏);
            声明了 viewClickRpc 的插件点击打开/定位工具标签页, 图标高亮跟随标签页激活态 -->
-      <n-tooltip v-for="view in pluginViews" :key="view.pluginID + ':' + view.viewID" placement="right" trigger="hover" :delay="300">
+      <FTooltip v-for="view in pluginViews" :key="view.pluginID + ':' + view.viewID" placement="right" trigger="hover" :delay="300">
         <template #trigger>
           <div class="ltb-item"
             :class="{ active: activePluginView === view.pluginID + ':' + view.viewID || activeTabProtocol === view.pluginID }"
@@ -62,17 +63,17 @@ const emit = defineEmits<{
           </div>
         </template>
         {{ view.title }}
-      </n-tooltip>
+      </FTooltip>
     </div>
     <div class="ltb-bottom">
-      <n-tooltip placement="right" trigger="hover" :delay="300">
+      <FTooltip placement="right" trigger="hover" :delay="300">
         <template #trigger>
           <div class="ltb-item" @click="emit('open-settings')">
-            <n-icon :size="24" :component="SettingsOutline" />
+            <FIcon :size="24" :component="SettingsOutline" />
           </div>
         </template>
         {{ t('common.settings') }}
-      </n-tooltip>
+      </FTooltip>
     </div>
   </div>
 </template>

@@ -1,7 +1,12 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
-import { NIcon, NEmpty, NInput, NModal, useMessage } from 'naive-ui'
 import { CaretForwardOutline, DocumentOutline, TerminalOutline, RadioOutline, SearchOutline } from '@vicons/ionicons5'
+import { useMessage } from '../composables/useMessage'
+import FIcon from './fluent/FIcon.vue'
+import FEmpty from './fluent/FEmpty.vue'
+import FInput from './fluent/FInput.vue'
+import FModal from './fluent/FModal.vue'
+import FButton from './fluent/FButton.vue'
 import { GetLogTree, GetLogTail, GetLogContent, GetLogMeta } from '../../bindings/changeme/internal/services/logservice.js'
 import { useI18n } from 'vue-i18n'
 
@@ -138,21 +143,21 @@ onMounted(loadTree)
 
 <template>
   <div class="autolog-panel">
-    <n-input v-model:value="searchQuery" size="tiny" :placeholder="t('autoLogManager.searchPlaceholder')" clearable class="autolog-search-input">
-      <template #prefix><n-icon :size="14" :component="SearchOutline" /></template>
-    </n-input>
+    <FInput v-model:value="searchQuery" size="tiny" :placeholder="t('autoLogManager.searchPlaceholder')" clearable class="autolog-search-input">
+      <template #prefix><FIcon :size="14" :component="SearchOutline" /></template>
+    </FInput>
     <div class="autolog-list">
       <div v-if="filteredList.length === 0" class="autolog-empty">
-        <n-empty :description="t('autoLogManager.empty')" size="small" />
+        <FEmpty :description="t('autoLogManager.empty')" size="small" />
       </div>
       <div v-for="node in filteredList" :key="node.path" class="autolog-row" :style="{ paddingLeft: (8 + (node.depth || 0) * 16) + 'px' }" @click="node.isDir ? toggleFolder(node.path) : viewLog(node)">
-        <n-icon v-if="node.isDir" :size="12" :component="CaretForwardOutline" class="autolog-arrow" :class="{ rotated: node.expanded }" />
-        <n-icon :size="node.isDir ? 14 : 14" :component="getProtoIcon(node.protocol)" :style="{ color: getProtoColor(node.protocol) }" class="autolog-icon" />
+        <FIcon v-if="node.isDir" :size="12" :component="CaretForwardOutline" class="autolog-arrow" :class="{ rotated: node.expanded }" />
+        <FIcon :size="14" :component="getProtoIcon(node.protocol)" :style="{ color: getProtoColor(node.protocol) }" class="autolog-icon" />
         <span class="autolog-name">{{ node.name }}</span>
       </div>
     </div>
 
-    <n-modal v-model:show="showContent" class="log-dialog" preset="dialog" :show-icon="false" :mask-closable="false" style="width: 820px; max-width: 92vw">
+    <FModal v-model:show="showContent" width="820px" :mask-closable="false">
       <template #header><span class="log-title">{{ t('autoLogManager.logTitle') }}</span></template>
       <div v-if="logMeta" class="log-meta">
         <span v-if="logMeta.startTime">{{ t('autoLogManager.start', { t: logMeta.startTime }) }}</span>
@@ -167,16 +172,15 @@ onMounted(loadTree)
         </div>
       </div>
       <template #action>
-        <n-button @click="showContent = false">{{ t('common.close') }}</n-button>
+        <FButton @click="showContent = false">{{ t('common.close') }}</FButton>
       </template>
-    </n-modal>
+    </FModal>
   </div>
 </template>
 
 <style scoped>
 .autolog-panel { width: 100%; height: 100%; display: flex; flex-direction: column; background: var(--body-bg); overflow: hidden; }
 .autolog-search-input { flex-shrink: 0; width: 98%; align-self: center; }
-.autolog-search-input :deep(.n-input) { border-radius: 0; }
 .autolog-list { flex: 1; overflow-y: auto; padding: 4px 0; }
 .autolog-empty { height: 100%; display: flex; align-items: center; justify-content: center; }
 .autolog-row { display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; cursor: pointer; transition: background 0.1s; text-align: left; }
@@ -205,11 +209,4 @@ onMounted(loadTree)
   font-size: 13px; line-height: 1.55; white-space: pre-wrap; word-break: break-all;
   color: var(--text-color); background: var(--body-bg);
 }
-</style>
-
-<style>
-/* 弹窗渲染在 body 下,scoped 无效,用全局类名覆盖 */
-.log-dialog .n-dialog__content { padding: 12px; }
-.log-dialog .n-dialog__header { padding-top: 14px; }
-.log-dialog .n-dialog { width: 820px; max-width: 92vw; }
 </style>

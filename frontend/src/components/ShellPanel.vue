@@ -1,7 +1,16 @@
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount, inject, computed, watch } from 'vue'
-import { NModal, NInput, NInputNumber, NSelect, NButton, NDescriptions, NDescriptionsItem, NCheckboxGroup, NCheckbox, NRadioGroup, NRadioButton, NIcon, NScrollbar, useMessage } from 'naive-ui'
 import { DocumentTextOutline } from '@vicons/ionicons5'
+import { useMessage } from '../composables/useMessage'
+import FModal from './fluent/FModal.vue'
+import FInput from './fluent/FInput.vue'
+import FInputNumber from './fluent/FInputNumber.vue'
+import FSelect from './fluent/FSelect.vue'
+import FButton from './fluent/FButton.vue'
+import FDescriptions from './fluent/FDescriptions.vue'
+import FCheckbox from './fluent/FCheckbox.vue'
+import FRadioGroup from './fluent/FRadioGroup.vue'
+import FScrollbar from './fluent/FScrollbar.vue'
 import { Window } from '@wailsio/runtime'
 import LeftToolBar from './LeftToolBar.vue'
 import PluginPanel from './PluginPanel.vue'
@@ -237,6 +246,17 @@ const cipherGroups = [
 const sessAllowedCiphers = ref<string[]>([])
 function setModernCiphers() { sessAllowedCiphers.value = [...modernCiphers] }
 function setAllCiphers() { sessAllowedCiphers.value = [...modernCiphers, ...legacyCiphers] }
+function toggleCipher(cipher: string, checked: boolean) {
+  if (checked) {
+    if (!sessAllowedCiphers.value.includes(cipher)) sessAllowedCiphers.value = [...sessAllowedCiphers.value, cipher]
+  } else {
+    sessAllowedCiphers.value = sessAllowedCiphers.value.filter(c => c !== cipher)
+  }
+}
+const sshAuthOptions = computed(() => [
+  { label: t('shellPanel.passwordLogin'), value: 'password' },
+  { label: t('shellPanel.keyLogin'), value: 'key' },
+])
 
 const serialBaudOptions = [9600, 19200, 38400, 57600, 115200, 230400, 460800, 921600].map(v => ({ label: String(v), value: v }))
 const stopBitsOptions = [
@@ -1057,15 +1077,15 @@ onBeforeUnmount(() => {
     </div>
 
     <!-- Folder dialog -->
-    <n-modal v-model:show="showNewFolder" :title="t('shellPanel.newFolderTitle')" preset="dialog" :show-icon="false" style="width: 360px" :mask-closable="false">
-      <div class="form-group"><label class="form-label">{{ t('common.name') }} <span class="required">*</span></label><n-input v-model:value="newFolderName" @keyup.enter="handleCreateFolder" /></div>
-      <template #action><n-button @click="showNewFolder = false">{{ t('common.cancel') }}</n-button><n-button type="primary" @click="handleCreateFolder">{{ t('common.create') }}</n-button></template>
-    </n-modal>
+    <FModal v-model:show="showNewFolder" :title="t('shellPanel.newFolderTitle')" width="360px" :mask-closable="false">
+      <div class="form-group"><label class="form-label">{{ t('common.name') }} <span class="required">*</span></label><FInput v-model:value="newFolderName" @keyup.enter="handleCreateFolder" /></div>
+      <template #action><FButton @click="showNewFolder = false">{{ t('common.cancel') }}</FButton><FButton type="primary" @click="handleCreateFolder">{{ t('common.create') }}</FButton></template>
+    </FModal>
 
     <!-- Session dialog (new / edit) -->
-    <n-modal v-model:show="showSessionDialog" :title="isEditMode ? t('shellPanel.editSession') : t('shellPanel.newSession')" preset="dialog" :show-icon="false" style="width: 720px" :mask-closable="false">
+    <FModal v-model:show="showSessionDialog" :title="isEditMode ? t('shellPanel.editSession') : t('shellPanel.newSession')" width="720px" :mask-closable="false">
       <div class="session-dialog">
-        <n-scrollbar style="width: 140px; flex-shrink: 0;">
+        <FScrollbar style="width: 140px; flex-shrink: 0;">
           <div class="session-type-list">
             <div class="type-item" :class="{ active: selectedProtocol === 'ssh' }" @click="selectedProtocol = 'ssh'">
               <span class="type-name">SSH</span>
@@ -1100,56 +1120,53 @@ onBeforeUnmount(() => {
               <span class="type-desc">{{ t('shellPanel.shellDesc') }}</span>
             </div>
           </div>
-        </n-scrollbar>
-        <n-scrollbar style="flex: 1; min-width: 0;">
+        </FScrollbar>
+        <FScrollbar style="flex: 1; min-width: 0;">
           <div class="session-main">
             <div v-if="sessionSide === 'settings'" class="anim-fade">
-            <div class="form-group"><label class="form-label">{{ t('common.name') }} <span class="required">*</span></label><n-input v-model:value="sessName" :placeholder="t('shellPanel.sessionName')" /></div>
+            <div class="form-group"><label class="form-label">{{ t('common.name') }} <span class="required">*</span></label><FInput v-model:value="sessName" :placeholder="t('shellPanel.sessionName')" /></div>
             <template v-if="selectedProtocol === 'ssh' || selectedProtocol === 'sftp'">
-              <div class="form-group"><label class="form-label">{{ t('shellPanel.ipAddress') }} <span class="required">*</span></label><n-input v-model:value="sshHost" :placeholder="t('shellPanel.ipOrDomain')" /></div>
-              <div class="form-group"><label class="form-label">{{ t('common.port') }}</label><n-input-number v-model:value="sshPort" :min="1" :max="65535" style="width: 100%" /></div>
-              <div class="form-group"><label class="form-label">{{ t('common.username') }}</label><n-input v-model:value="sshUser" :placeholder="t('shellPanel.emptyAtConnect')" /></div>
+              <div class="form-group"><label class="form-label">{{ t('shellPanel.ipAddress') }} <span class="required">*</span></label><FInput v-model:value="sshHost" :placeholder="t('shellPanel.ipOrDomain')" /></div>
+              <div class="form-group"><label class="form-label">{{ t('common.port') }}</label><FInputNumber v-model:value="sshPort" :min="1" :max="65535" style="width: 100%" /></div>
+              <div class="form-group"><label class="form-label">{{ t('common.username') }}</label><FInput v-model:value="sshUser" :placeholder="t('shellPanel.emptyAtConnect')" /></div>
               <div class="form-group">
                 <label class="form-label">{{ t('shellPanel.loginMethod') }}</label>
-                <n-radio-group v-model:value="sshAuthMode" size="small">
-                  <n-radio-button value="password">{{ t('shellPanel.passwordLogin') }}</n-radio-button>
-                  <n-radio-button value="key">{{ t('shellPanel.keyLogin') }}</n-radio-button>
-                </n-radio-group>
+                <FRadioGroup v-model:value="sshAuthMode" :options="sshAuthOptions" size="small" />
               </div>
-              <div v-if="sshAuthMode === 'password'" class="form-group"><label class="form-label">{{ t('common.password') }}</label><n-input v-model:value="sshPassword" type="password" show-password-on="click" :placeholder="t('shellPanel.emptyAtConnect')" /></div>
+              <div v-if="sshAuthMode === 'password'" class="form-group"><label class="form-label">{{ t('common.password') }}</label><FInput v-model:value="sshPassword" type="password" show-password-on="click" :placeholder="t('shellPanel.emptyAtConnect')" /></div>
               <div v-else class="form-group">
                 <label class="form-label">{{ t('shellPanel.key') }}</label>
                 <div style="display: flex; gap: 6px; align-items: center; width: 100%">
-                  <n-select v-model:value="sshKeyRef" :options="keyOptions" :placeholder="t('shellPanel.selectKey')" filterable clearable style="flex: 1; min-width: 0" @focus="loadKeyList" />
-                  <n-button size="small" @click="openKeyCreate">{{ t('common.create') }}</n-button>
-                  <n-button size="small" @click="openKeyCopy">{{ t('shellPanel.deployToHost') }}</n-button>
-                  <n-button size="small" :disabled="!sshKeyRef" @click="handleDeleteKey(sshKeyRef)">{{ t('common.delete') }}</n-button>
+                  <FSelect v-model:value="sshKeyRef" :options="keyOptions" :placeholder="t('shellPanel.selectKey')" filterable clearable style="flex: 1; min-width: 0" @focus="loadKeyList" />
+                  <FButton size="small" @click="openKeyCreate">{{ t('common.create') }}</FButton>
+                  <FButton size="small" @click="openKeyCopy">{{ t('shellPanel.deployToHost') }}</FButton>
+                  <FButton size="small" :disabled="!sshKeyRef" @click="handleDeleteKey(sshKeyRef)">{{ t('common.delete') }}</FButton>
                 </div>
               </div>
             </template>
             <template v-else-if="selectedProtocol === 'telnet'">
-              <div class="form-group"><label class="form-label">{{ t('shellPanel.ipAddress') }} <span class="required">*</span></label><n-input v-model:value="telnetHost" :placeholder="t('shellPanel.ipOrDomain')" /></div>
-              <div class="form-group"><label class="form-label">{{ t('common.port') }}</label><n-input-number v-model:value="telnetPort" :min="1" :max="65535" style="width: 100%" /></div>
-              <div class="form-group"><label class="form-label">{{ t('shellPanel.account') }}</label><n-input v-model:value="telnetAccount" :placeholder="t('shellPanel.loginAccount')" /></div>
-              <div class="form-group"><label class="form-label">{{ t('common.password') }}</label><n-input v-model:value="telnetPassword" type="password" show-password-on="click" :placeholder="t('shellPanel.loginPassword')" /></div>
+              <div class="form-group"><label class="form-label">{{ t('shellPanel.ipAddress') }} <span class="required">*</span></label><FInput v-model:value="telnetHost" :placeholder="t('shellPanel.ipOrDomain')" /></div>
+              <div class="form-group"><label class="form-label">{{ t('common.port') }}</label><FInputNumber v-model:value="telnetPort" :min="1" :max="65535" style="width: 100%" /></div>
+              <div class="form-group"><label class="form-label">{{ t('shellPanel.account') }}</label><FInput v-model:value="telnetAccount" :placeholder="t('shellPanel.loginAccount')" /></div>
+              <div class="form-group"><label class="form-label">{{ t('common.password') }}</label><FInput v-model:value="telnetPassword" type="password" show-password-on="click" :placeholder="t('shellPanel.loginPassword')" /></div>
             </template>
             <template v-else-if="selectedProtocol === 'serial'">
               <div class="form-group">
                 <label class="form-label">{{ t('shellPanel.serialDevicePath') }} <span class="required">*</span></label>
-                <n-select v-model:value="serialDevice" :options="serialPorts" :placeholder="t('shellPanel.scanningPorts')" filterable allow-create clearable :loading="scanningPorts" @focus="refreshSerialPorts" />
+                <FSelect v-model:value="serialDevice" :options="serialPorts" :placeholder="t('shellPanel.scanningPorts')" filterable allow-create clearable :loading="scanningPorts" @focus="refreshSerialPorts" />
               </div>
-              <div class="form-group"><label class="form-label">{{ t('shellPanel.baudRate') }}</label><n-select v-model:value="serialBaud" :options="serialBaudOptions" /></div>
-              <div class="form-group"><label class="form-label">{{ t('shellPanel.dataBits') }}</label><n-input-number v-model:value="serialDataBits" :min="5" :max="8" style="width: 100%" /></div>
-              <div class="form-group"><label class="form-label">{{ t('shellPanel.stopBits') }}</label><n-select v-model:value="serialStopBits" :options="stopBitsOptions" /></div>
-              <div class="form-group"><label class="form-label">{{ t('shellPanel.parity') }}</label><n-select v-model:value="serialParity" :options="parityOptions" /></div>
+              <div class="form-group"><label class="form-label">{{ t('shellPanel.baudRate') }}</label><FSelect v-model:value="serialBaud" :options="serialBaudOptions" /></div>
+              <div class="form-group"><label class="form-label">{{ t('shellPanel.dataBits') }}</label><FInputNumber v-model:value="serialDataBits" :min="5" :max="8" style="width: 100%" /></div>
+              <div class="form-group"><label class="form-label">{{ t('shellPanel.stopBits') }}</label><FSelect v-model:value="serialStopBits" :options="stopBitsOptions" /></div>
+              <div class="form-group"><label class="form-label">{{ t('shellPanel.parity') }}</label><FSelect v-model:value="serialParity" :options="parityOptions" /></div>
             </template>
             <template v-else-if="selectedProtocol === 'http'">
-              <div class="form-group"><label class="form-label">URL <span class="required">*</span></label><n-input v-model:value="httpUrl" placeholder="https://example.com" /></div>
+              <div class="form-group"><label class="form-label">URL <span class="required">*</span></label><FInput v-model:value="httpUrl" placeholder="https://example.com" /></div>
               <div class="form-group">
                 <label class="form-label">{{ t('shellPanel.browser') }}</label>
                 <div style="display: flex; gap: 6px; align-items: center; width: 100%">
-                  <n-select v-model:value="httpBrowser" :options="browserOptions" :placeholder="t('shellPanel.selectBrowser')" clearable style="flex: 1; min-width: 0" @focus="loadBrowsers" />
-                  <n-button size="small" @click="loadBrowsers">{{ t('shellPanel.rescan') }}</n-button>
+                  <FSelect v-model:value="httpBrowser" :options="browserOptions" :placeholder="t('shellPanel.selectBrowser')" clearable style="flex: 1; min-width: 0" @focus="loadBrowsers" />
+                  <FButton size="small" @click="loadBrowsers">{{ t('shellPanel.rescan') }}</FButton>
                 </div>
               </div>
               <div class="http-hint">
@@ -1161,75 +1178,82 @@ onBeforeUnmount(() => {
               </div>
             </template>
             <template v-else-if="selectedProtocol === 'rdp'">
-              <div class="form-group"><label class="form-label">{{ t('shellPanel.ipAddress') }} <span class="required">*</span></label><n-input v-model:value="rdpHost" :placeholder="t('shellPanel.ipOrDomain')" /></div>
-              <div class="form-group"><label class="form-label">{{ t('common.port') }}</label><n-input-number v-model:value="rdpPort" :min="1" :max="65535" style="width: 100%" /></div>
-              <div class="form-group"><label class="form-label">{{ t('common.username') }}</label><n-input v-model:value="rdpUser" :placeholder="t('shellPanel.loginAccount')" /></div>
-              <div class="form-group"><label class="form-label">{{ t('common.password') }}</label><n-input v-model:value="rdpPassword" type="password" show-password-on="click" :placeholder="t('shellPanel.loginPassword')" /></div>
+              <div class="form-group"><label class="form-label">{{ t('shellPanel.ipAddress') }} <span class="required">*</span></label><FInput v-model:value="rdpHost" :placeholder="t('shellPanel.ipOrDomain')" /></div>
+              <div class="form-group"><label class="form-label">{{ t('common.port') }}</label><FInputNumber v-model:value="rdpPort" :min="1" :max="65535" style="width: 100%" /></div>
+              <div class="form-group"><label class="form-label">{{ t('common.username') }}</label><FInput v-model:value="rdpUser" :placeholder="t('shellPanel.loginAccount')" /></div>
+              <div class="form-group"><label class="form-label">{{ t('common.password') }}</label><FInput v-model:value="rdpPassword" type="password" show-password-on="click" :placeholder="t('shellPanel.loginPassword')" /></div>
               <div class="form-group">
                 <label class="form-label">{{ t('shellPanel.testServer') }}</label>
-                <n-select v-model:value="rdpTestSel" :options="rdpTestServers" :placeholder="t('shellPanel.testServerPlaceholder')" filterable clearable style="width: 100%" @update:value="applyRdpTestServer" />
+                <FSelect v-model:value="rdpTestSel" :options="rdpTestServers" :placeholder="t('shellPanel.testServerPlaceholder')" filterable clearable style="width: 100%" @update:value="applyRdpTestServer" />
               </div>
             </template>
             <template v-else-if="selectedProtocol === 'vnc'">
-              <div class="form-group"><label class="form-label">{{ t('shellPanel.ipAddress') }} <span class="required">*</span></label><n-input v-model:value="vncHost" :placeholder="t('shellPanel.ipOrDomain')" /></div>
-              <div class="form-group"><label class="form-label">{{ t('common.port') }}</label><n-input-number v-model:value="vncPort" :min="1" :max="65535" style="width: 100%" /></div>
-              <div class="form-group"><label class="form-label">{{ t('common.username') }}</label><n-input v-model:value="vncUser" :placeholder="t('shellPanel.vncUserPlaceholder')" /></div>
-              <div class="form-group"><label class="form-label">{{ t('common.password') }}</label><n-input v-model:value="vncPassword" type="password" show-password-on="click" :placeholder="t('shellPanel.loginPassword')" /></div>
+              <div class="form-group"><label class="form-label">{{ t('shellPanel.ipAddress') }} <span class="required">*</span></label><FInput v-model:value="vncHost" :placeholder="t('shellPanel.ipOrDomain')" /></div>
+              <div class="form-group"><label class="form-label">{{ t('common.port') }}</label><FInputNumber v-model:value="vncPort" :min="1" :max="65535" style="width: 100%" /></div>
+              <div class="form-group"><label class="form-label">{{ t('common.username') }}</label><FInput v-model:value="vncUser" :placeholder="t('shellPanel.vncUserPlaceholder')" /></div>
+              <div class="form-group"><label class="form-label">{{ t('common.password') }}</label><FInput v-model:value="vncPassword" type="password" show-password-on="click" :placeholder="t('shellPanel.loginPassword')" /></div>
               <div class="http-hint">{{ t('shellPanel.vncHint') }}</div>
             </template>
             <template v-else-if="selectedProtocol === 'shell'">
               <div class="form-group">
                 <label class="form-label">{{ t('shellPanel.selectTerminal') }}</label>
                 <div style="display: flex; gap: 6px; align-items: center; width: 100%">
-                  <n-select v-model:value="localShell" :options="localShells" :placeholder="t('shellPanel.scanningShells')" filterable clearable :loading="scanningShells" style="flex: 1; min-width: 0" @focus="refreshShells" />
-                  <n-button size="small" @click="refreshShells">{{ t('shellPanel.rescan') }}</n-button>
+                  <FSelect v-model:value="localShell" :options="localShells" :placeholder="t('shellPanel.scanningShells')" filterable clearable :loading="scanningShells" style="flex: 1; min-width: 0" @focus="refreshShells" />
+                  <FButton size="small" @click="refreshShells">{{ t('shellPanel.rescan') }}</FButton>
                 </div>
               </div>
               <div class="http-hint">{{ t('shellPanel.shellHint') }}</div>
             </template>
           </div>
           <div v-else-if="sessionSide === 'meta'" class="anim-fade">
-            <n-descriptions bordered :column="1" size="medium" label-style="width:100px" style="max-width: 400px; margin: 0 auto">
-              <n-descriptions-item :label="t('shellPanel.createdTime')">{{ sessCreated || '--' }}</n-descriptions-item>
-              <n-descriptions-item :label="t('shellPanel.updatedTime')">{{ sessUpdated || '--' }}</n-descriptions-item>
-              <n-descriptions-item :label="t('shellPanel.protocol')">{{ selectedProtocol }}</n-descriptions-item>
-            </n-descriptions>
+            <FDescriptions
+              style="max-width: 400px; margin: 0 auto"
+              :items="[
+                { label: t('shellPanel.createdTime'), value: sessCreated || '--' },
+                { label: t('shellPanel.updatedTime'), value: sessUpdated || '--' },
+                { label: t('shellPanel.protocol'), value: selectedProtocol },
+              ]"
+            />
           </div>
           <div v-else-if="sessionSide === 'advanced'" class="anim-fade">
             <div style="font-size: 13px; color: var(--text-color); margin-bottom: 12px; line-height: 1.6">
               {{ t('shellPanel.advancedHint') }}
             </div>
             <div class="cipher-buttons">
-              <n-button size="tiny" @click="setModernCiphers">{{ t('shellPanel.modernDefault') }}</n-button>
-              <n-button size="tiny" @click="setAllCiphers">{{ t('shellPanel.selectAll') }}</n-button>
-              <n-button size="tiny" @click="sessAllowedCiphers = []">{{ t('common.clear') }}</n-button>
+              <FButton size="tiny" @click="setModernCiphers">{{ t('shellPanel.modernDefault') }}</FButton>
+              <FButton size="tiny" @click="setAllCiphers">{{ t('shellPanel.selectAll') }}</FButton>
+              <FButton size="tiny" @click="sessAllowedCiphers = []">{{ t('common.clear') }}</FButton>
             </div>
-            <n-checkbox-group v-model:value="sessAllowedCiphers">
-              <div v-for="g in cipherGroups" :key="g.label" class="cipher-group" :class="g.cls">
-                <div class="cipher-group-label">{{ g.label }}</div>
-                <div class="cipher-grid">
-                  <n-checkbox v-for="c in g.children" :key="c" :value="c" :label="c" class="cipher-checkbox" />
-                </div>
+            <div v-for="g in cipherGroups" :key="g.label" class="cipher-group" :class="g.cls">
+              <div class="cipher-group-label">{{ g.label }}</div>
+              <div class="cipher-grid">
+                <FCheckbox
+                  v-for="c in g.children"
+                  :key="c"
+                  :checked="sessAllowedCiphers.includes(c)"
+                  class="cipher-checkbox"
+                  @update:checked="(v: boolean) => toggleCipher(c, v)"
+                >{{ c }}</FCheckbox>
               </div>
-            </n-checkbox-group>
+            </div>
           </div>
         </div>
-        </n-scrollbar>
+        </FScrollbar>
       </div>
       <template #action>
-        <n-button @click="showSessionDialog = false">{{ t('common.cancel') }}</n-button>
-        <n-button v-if="isEditMode && (selectedProtocol === 'ssh' || selectedProtocol === 'sftp')" size="small" style="margin-right: 8px" @click="sessionSide = sessionSide === 'advanced' ? 'settings' : 'advanced'">{{ t('shellPanel.advanced') }}</n-button>
-        <n-button v-if="isEditMode && (selectedProtocol === 'ssh' || selectedProtocol === 'sftp')" size="small" style="margin-right: 8px" @click="sessionSide = sessionSide === 'meta' ? 'settings' : 'meta'">{{ t('shellPanel.meta') }}</n-button>
-        <n-button type="primary" @click="isEditMode ? handleUpdateSession() : handleCreateSession()">{{ isEditMode ? t('common.save') : t('common.create') }}</n-button>
+        <FButton @click="showSessionDialog = false">{{ t('common.cancel') }}</FButton>
+        <FButton v-if="isEditMode && (selectedProtocol === 'ssh' || selectedProtocol === 'sftp')" size="small" style="margin-right: 8px" @click="sessionSide = sessionSide === 'advanced' ? 'settings' : 'advanced'">{{ t('shellPanel.advanced') }}</FButton>
+        <FButton v-if="isEditMode && (selectedProtocol === 'ssh' || selectedProtocol === 'sftp')" size="small" style="margin-right: 8px" @click="sessionSide = sessionSide === 'meta' ? 'settings' : 'meta'">{{ t('shellPanel.meta') }}</FButton>
+        <FButton type="primary" @click="isEditMode ? handleUpdateSession() : handleCreateSession()">{{ isEditMode ? t('common.save') : t('common.create') }}</FButton>
       </template>
-    </n-modal>
+    </FModal>
     <ExportDialog v-model:show="showExport" @done="()=>{}" />
     <ImportDialog v-model:show="showImport" @done="()=>{}" />
     <KeyCreateDialog v-model:show="showKeyCreate" @created="handleKeyCreated" />
     <SshCopyDialog v-model:show="showKeyCopy" :selected-key="sshKeyRef" :host="sshHost" :port="sshPort" :user="sshUser" @done="handleKeyCopied" />
 
     <!-- About / help dialog -->
-    <n-modal v-model:show="showAbout" :title="t('shellPanel.helpTitle')" preset="dialog" :show-icon="false" style="width: 420px" :mask-closable="false">
+    <FModal v-model:show="showAbout" :title="t('shellPanel.helpTitle')" width="420px" :mask-closable="false">
       <div class="about-body">
         <div class="about-name">AceShell</div>
         <div class="about-desc">{{ t('shellPanel.aboutDesc') }}</div>
@@ -1239,24 +1263,24 @@ onBeforeUnmount(() => {
           <div class="about-item"><span class="about-label">{{ t('shellPanel.authorBlog') }}</span><a class="about-link" href="#" @click.prevent="openExternal('https://dingtongbin.cn/')">https://dingtongbin.cn/</a></div>
         </div>
       </div>
-      <template #action><n-button type="primary" @click="showAbout = false">{{ t('common.confirm') }}</n-button></template>
-    </n-modal>
+      <template #action><FButton type="primary" @click="showAbout = false">{{ t('common.confirm') }}</FButton></template>
+    </FModal>
 
     <!-- 文件编辑器未保存关闭确认 -->
-    <n-modal :show="editorClosePending.length > 0" :title="t('shellPanel.unsavedTitle')" preset="dialog" :show-icon="false" style="width: 400px" :mask-closable="false">
+    <FModal :show="editorClosePending.length > 0" :title="t('shellPanel.unsavedTitle')" width="400px" :mask-closable="false" @update:show="(v) => { if (!v) cancelEditorClose() }">
       <div style="font-size: 14px">
         <p>{{ t('shellPanel.unsavedMsg', { file: editorClosePending[0]?.fileName }) }}</p>
         <p style="margin-top: 8px; color: var(--danger-color); font-size: 12px">{{ t('shellPanel.unsavedAsk') }}</p>
       </div>
       <template #action>
-        <n-button @click="cancelEditorClose">{{ t('common.cancel') }}</n-button>
-        <n-button @click="confirmEditorCloseDiscard">{{ t('shellPanel.discard') }}</n-button>
-        <n-button type="primary" @click="confirmEditorCloseSave">{{ t('shellPanel.saveAndClose') }}</n-button>
+        <FButton @click="cancelEditorClose">{{ t('common.cancel') }}</FButton>
+        <FButton @click="confirmEditorCloseDiscard">{{ t('shellPanel.discard') }}</FButton>
+        <FButton type="primary" @click="confirmEditorCloseSave">{{ t('shellPanel.saveAndClose') }}</FButton>
       </template>
-    </n-modal>
+    </FModal>
 
     <!-- MCP 绝对危险指令拦截弹窗:命令已被拒绝执行,MCP 已自动挂起 -->
-    <n-modal :show="!!criticalBlock" :title="t('mcp.criticalTitle')" preset="dialog" :show-icon="false" style="width: 480px" :mask-closable="false">
+    <FModal :show="!!criticalBlock" :title="t('mcp.criticalTitle')" width="480px" :mask-closable="false" @update:show="(v) => { if (!v) criticalBlock = null }">
       <div style="font-size: 14px; line-height: 1.7">
         <p style="color: var(--danger-color); font-weight: 600">{{ t('mcp.criticalMsg') }}</p>
         <pre style="margin: 10px 0; padding: 8px 10px; background: rgba(0,0,0,0.35); border-radius: 4px; font-size: 12px; font-family: Consolas, 'Courier New', monospace; white-space: pre-wrap; word-break: break-all; max-height: 160px; overflow: auto">{{ criticalBlock?.command }}</pre>
@@ -1264,9 +1288,9 @@ onBeforeUnmount(() => {
         <p style="font-size: 12px; color: var(--text-secondary)">{{ t('mcp.criticalHint') }}</p>
       </div>
       <template #action>
-        <n-button type="primary" @click="criticalBlock = null">{{ t('common.confirm') }}</n-button>
+        <FButton type="primary" @click="criticalBlock = null">{{ t('common.confirm') }}</FButton>
       </template>
-    </n-modal>
+    </FModal>
   </div>
 </template>
 
@@ -1453,10 +1477,10 @@ onBeforeUnmount(() => {
 .session-main {
   padding: 16px 24px;
 }
-.session-main :deep(.n-input),
-.session-main :deep(.n-input-number),
-.session-main :deep(.n-select) {
-  --n-height: 32px;
+.session-main :deep(fluent-text-input),
+.session-main :deep(fluent-text-area),
+.session-main :deep(.f-select) {
+  min-height: 32px;
 }
 .anim-fade {
   animation: fadeIn 0.15s ease;

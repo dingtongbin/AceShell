@@ -1,0 +1,128 @@
+/* Fluent UI Web Components integration layer. */
+
+/* Fluent inputs default to max-width 400px; app form controls should fill their container. */
+fluent-text-input {
+  max-width: none !important;
+  width: 100%;
+}
+fluent-text-input::part(root) {
+  box-sizing: border-box;
+}
+fluent-text-area {
+  --inline-size: 100% !important;
+  width: 100%;
+  max-width: none !important;
+}
+fluent-dropdown {
+  max-width: none !important;
+}
+fluent-dropdown.f-select-control {
+  width: 100%;
+}
+
+/* 清除 public/style.css 脚手架对原生 button 的全局背景色影响（Fluent 下拉控件为 slotted button）。 */
+fluent-dropdown > button[slot="control"],
+fluent-dropdown > input[slot="control"] {
+  background-color: transparent !important;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+}
+fluent-dropdown > input[slot="control"] {
+  cursor: text;
+}
+
+/* Dialog width follows FModal's width prop. */
+fluent-dialog::part(dialog) {
+  max-width: min(var(--f-modal-max-width, 600px), 94vw);
+}
+fluent-dialog::part(dialog) {
+  color: var(--colorNeutralForeground1);
+}
+fluent-dialog-body {
+  max-height: min(86vh, 860px);
+  overflow: auto;
+}
+
+/* Search / rename inputs compact overrides. */
+.session-search-input::part(root),
+.script-search-input::part(root),
+.autolog-search-input::part(root) {
+  border-radius: 0;
+}
+.rename-input::part(root),
+.script-rename-input::part(root) {
+  height: 22px;
+  padding: 0 6px;
+}
+.rename-input::part(control),
+.script-rename-input::part(control) {
+  font-size: 12px;
+  text-align: left;
+}
+.mcp-pattern-editor::part(control) {
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 12px;
+}
+.new-script-input::part(root) {
+  height: 32px;
+}
+
+/* Fluent buttons: destructive and compact tweaks. */
+.f-btn-danger {
+  --colorBrandBackground: #c50f1f !important;
+  --colorBrandBackgroundHover: #d13438 !important;
+  --colorBrandBackgroundPressed: #a4262c !important;
+  --colorBrandBackgroundSelected: #b10e1c !important;
+  --colorCompoundBrandBackground: #c50f1f !important;
+  --colorCompoundBrandBackgroundHover: #d13438 !important;
+  --colorCompoundBrandBackgroundPressed: #a4262c !important;
+}
+.f-btn-danger-ghost {
+  color: var(--colorPaletteRedForeground1, var(--danger-color)) !important;
+}
+.f-btn-block {
+  width: 100%;
+}
+
+/* Tooltip anchors and menus. */
+.f-tooltip-anchor {
+  display: inline-flex;
+}
+.f-menu-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Context menu host overrides (Fluent menu-list default max-inline-size is 300px). */
+.f-context-menu {
+  min-inline-size: 180px !important;
+  max-inline-size: 340px !important;
+}
+
+/* Fluent checkbox / radio field alignment inside toolbars and grids. */
+.f-checkbox-field,
+.f-radio-item {
+  min-width: 0;
+}
+.f-checkbox-field::part(input),
+.f-radio-item::part(input) {
+  display: inline-flex;
+}
+
+/* Allow Fluent controls to inherit app text selection/context-menu behavior. */
+fluent-text-input,
+fluent-text-area,
+fluent-dropdown,
+fluent-checkbox,
+fluent-switch,
+fluent-radio,
+fluent-slider,
+fluent-button {
+  font-family: var(--fontFamilyBase, inherit);
+}

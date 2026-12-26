@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { NIcon, NButton } from 'naive-ui'
+import FIcon from './fluent/FIcon.vue'
+import FButton from './fluent/FButton.vue'
 import { ChevronForwardOutline, TerminalOutline, DocumentTextOutline, PulseOutline, CloseOutline } from '@vicons/ionicons5'
 import SessionManager from './SessionManager.vue'
 import ScriptManager from './ScriptManager.vue'
@@ -72,22 +73,22 @@ onMounted(loadState)
     <div class="resource-header">
       <span class="resource-title">{{ t('resourceManager.title') }}</span>
       <div class="resource-close">
-        <n-button text size="tiny" :title="t('resourceManager.hidePanel')" @click="emit('close')">
-          <n-icon :size="14" :component="CloseOutline" />
-        </n-button>
+        <FButton text size="tiny" :title="t('resourceManager.hidePanel')" @click="emit('close')">
+          <FIcon :size="14" :component="CloseOutline" />
+        </FButton>
       </div>
     </div>
     <div class="resource-tabs">
       <div class="rm-tab" :class="{ active: activeTab === 'session' }" @click="activeTab = 'session'">
-        <n-icon :size="12" :component="TerminalOutline" />
+        <FIcon :size="12" :component="TerminalOutline" />
         <span>{{ t('resourceManager.session') }}</span>
       </div>
       <div class="rm-tab" :class="{ active: activeTab === 'script' }" @click="activeTab = 'script'">
-        <n-icon :size="12" :component="DocumentTextOutline" />
+        <FIcon :size="12" :component="DocumentTextOutline" />
         <span>{{ t('resourceManager.script') }}</span>
       </div>
       <div class="rm-tab" :class="{ active: activeTab === 'log' }" @click="activeTab = 'log'">
-        <n-icon :size="12" :component="DocumentTextOutline" />
+        <FIcon :size="12" :component="DocumentTextOutline" />
         <span>{{ t('resourceManager.log') }}</span>
       </div>
     </div>
@@ -100,8 +101,8 @@ onMounted(loadState)
           @refresh="() => emit('refresh')" />
         <div v-if="props.showSerial" class="section-wrapper">
           <div class="section-header" @click="toggleSection(sections[0])">
-            <n-icon :size="12" :component="ChevronForwardOutline" class="section-arrow" :class="{ rotated: sections[0].expanded }" />
-            <n-icon :size="14" :component="sections[0].icon" class="section-icon" />
+            <FIcon :size="12" :component="ChevronForwardOutline" class="section-arrow" :class="{ rotated: sections[0].expanded }" />
+            <FIcon :size="14" :component="sections[0].icon" class="section-icon" />
             <span class="section-label">{{ t('common.serial') }}</span>
           </div>
           <div v-show="sections[0].expanded" class="section-content">

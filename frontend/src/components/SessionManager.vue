@@ -1,7 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onBeforeUnmount, h, nextTick } from 'vue'
-import { NIcon, NButton, NEmpty, NDropdown, NModal, NForm, NFormItem, NInput } from 'naive-ui'
-import type { DropdownOption } from 'naive-ui'
+import { ref, computed, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import {
   ChevronForwardOutline,
   FolderOutline,
@@ -16,9 +14,18 @@ import {
   DesktopOutline,
 } from '@vicons/ionicons5'
 import { Events } from '@wailsio/runtime'
-import { useMessage } from 'naive-ui'
 import { useI18n } from 'vue-i18n'
 import { GetTree, DeleteSession, DeleteFolder, MoveFile, MoveFolder, RenameItem, LoadSession } from '../../bindings/changeme/internal/services/sessionfileservice.js'
+import { useMessage } from '../composables/useMessage'
+import FIcon from './fluent/FIcon.vue'
+import FButton from './fluent/FButton.vue'
+import FEmpty from './fluent/FEmpty.vue'
+import FMenu from './fluent/FMenu.vue'
+import FContextMenu from './fluent/FContextMenu.vue'
+import FModal from './fluent/FModal.vue'
+import FInput from './fluent/FInput.vue'
+import FDescriptions from './fluent/FDescriptions.vue'
+import type { FMenuItem } from './fluent/types'
 
 interface TreeNode {
   name: string
@@ -64,7 +71,7 @@ const filteredList = computed(() => {
 const ctxShow = ref(false)
 const ctxX = ref(0)
 const ctxY = ref(0)
-const ctxOptions = ref<DropdownOption[]>([])
+const ctxOptions = ref<FMenuItem[]>([])
 const ctxNode = ref<TreeNode | null>(null)
 
 let dragNodePath: string | null = null
@@ -83,6 +90,21 @@ const deleteTarget = ref<{ path: string; name: string; isDir: boolean } | null>(
 
 const showMeta = ref(false)
 const metaInfo = ref<{ name: string; protocol: string; host: string; port: number; created: string; updated: string; username: string } | null>(null)
+
+const metaItems = computed(() => {
+  const m = metaInfo.value
+  if (!m) return []
+  const items: Array<{ label: string; value?: string | number | null }> = [
+    { label: t('sessionManager.sessionName'), value: m.name || '--' },
+    { label: t('sessionManager.type'), value: m.protocol || '--' },
+    { label: m.protocol === 'serial' ? t('sessionManager.devicePath') : t('sessionManager.ipAddress'), value: m.host || '--' },
+    { label: t('common.port'), value: m.port || '--' },
+  ]
+  if (m.username) items.push({ label: t('common.username'), value: m.username })
+  items.push({ label: t('sessionManager.createdTime'), value: m.created || '--' })
+  items.push({ label: t('sessionManager.updatedTime'), value: m.updated || '--' })
+  return items
+})
 
 async function viewMeta(node: TreeNode) {
   try {
@@ -105,6 +127,18 @@ async function viewMeta(node: TreeNode) {
 
 const renamePath = ref<string | null>(null)
 const renameValue = ref('')
+
+function focusFluentInput(selector: string) {
+  const host = document.querySelector(selector) as any
+  if (!host) return
+  const input = (host.shadowRoot?.querySelector('input') || host.querySelector?.('input')) as HTMLInputElement | null
+  if (input) {
+    input.focus()
+    input.select()
+  } else {
+    host.focus?.()
+  }
+}
 
 async function loadTree() {
   try {
@@ -165,7 +199,7 @@ function handleClick(node: TreeNode) {
 
 function startRename(node: TreeNode) {
   renamePath.value = node.path; renameValue.value = node.name
-  nextTick(() => { const inp = document.querySelector('.rename-input input') as HTMLInputElement; if (inp) { inp.focus(); inp.select() } })
+  nextTick(() => focusFluentInput('.rename-input'))
 }
 
 async function finishRename() {
@@ -200,26 +234,26 @@ function getProtocolColor(protocol?: string) {
   switch (protocol) { case 'ssh': return 'var(--proto-ssh)'; case 'telnet': return 'var(--proto-telnet)'; case 'serial': return 'var(--primary-color)'; case 'rdp': return 'var(--primary-color)'; case 'shell': return 'var(--proto-shell)'; default: return 'var(--proto-default)' }
 }
 
-function getContextMenuOptions(node: TreeNode): DropdownOption[] {
+function getContextMenuOptions(node: TreeNode): FMenuItem[] {
   if (node.isDir) {
     return [
-      { label: t('sessionManager.newSession'), key: 'new-session', icon: () => h(NIcon, { size: 14 }, { default: () => h(AddOutline) }) },
-      { label: t('sessionManager.newFolder'), key: 'new-folder', icon: () => h(NIcon, { size: 14 }, { default: () => h(AddOutline) }) },
+      { label: t('sessionManager.newSession'), key: 'new-session', icon: AddOutline },
+      { label: t('sessionManager.newFolder'), key: 'new-folder', icon: AddOutline },
       { type: 'divider', key: 'd1' },
-      { label: t('sessionManager.importSessions'), key: 'import', icon: () => h(NIcon, { size: 14 }, { default: () => h(AddOutline) }) },
-      { label: t('sessionManager.exportSessions'), key: 'export', icon: () => h(NIcon, { size: 14 }, { default: () => h(AddOutline) }) },
+      { label: t('sessionManager.importSessions'), key: 'import', icon: AddOutline },
+      { label: t('sessionManager.exportSessions'), key: 'export', icon: AddOutline },
       { type: 'divider', key: 'd2' },
-      { label: t('sessionManager.rename'), key: 'rename', icon: () => h(NIcon, { size: 14 }, { default: () => h(CreateOutline) }) },
-      { label: t('sessionManager.deleteFolder'), key: 'delete-folder', icon: () => h(NIcon, { size: 14 }, { default: () => h(TrashOutline) }) },
+      { label: t('sessionManager.rename'), key: 'rename', icon: CreateOutline },
+      { label: t('sessionManager.deleteFolder'), key: 'delete-folder', icon: TrashOutline },
     ]
   }
   return [
-    { label: t('sessionManager.connectSession'), key: 'connect', icon: () => h(NIcon, { size: 14 }, { default: () => h(LogInOutline) }) },
-    { label: t('sessionManager.editSession'), key: 'edit', icon: () => h(NIcon, { size: 14 }, { default: () => h(CreateOutline) }) },
-    { label: t('sessionManager.viewMeta'), key: 'meta', icon: () => h(NIcon, { size: 14 }, { default: () => h(SearchOutline) }) },
+    { label: t('sessionManager.connectSession'), key: 'connect', icon: LogInOutline },
+    { label: t('sessionManager.editSession'), key: 'edit', icon: CreateOutline },
+    { label: t('sessionManager.viewMeta'), key: 'meta', icon: SearchOutline },
     { type: 'divider', key: 'd1' },
-    { label: t('sessionManager.rename'), key: 'rename', icon: () => h(NIcon, { size: 14 }, { default: () => h(CreateOutline) }) },
-    { label: t('sessionManager.deleteSession'), key: 'delete', icon: () => h(NIcon, { size: 14 }, { default: () => h(TrashOutline) }) },
+    { label: t('sessionManager.rename'), key: 'rename', icon: CreateOutline },
+    { label: t('sessionManager.deleteSession'), key: 'delete', icon: TrashOutline },
   ]
 }
 
@@ -229,12 +263,12 @@ function openContextMenu(e: MouseEvent, node: TreeNode) {
   ctxX.value = e.clientX; ctxY.value = e.clientY; ctxShow.value = true
 }
 
-const rootMenuOptions = computed<DropdownOption[]>(() => [
-  { label: t('sessionManager.newSession'), key: 'root-new-session', icon: () => h(NIcon, { size: 14 }, { default: () => h(AddOutline) }) },
-  { label: t('sessionManager.newFolder'), key: 'root-new-folder', icon: () => h(NIcon, { size: 14 }, { default: () => h(FolderOutline) }) },
+const rootMenuOptions = computed<FMenuItem[]>(() => [
+  { label: t('sessionManager.newSession'), key: 'root-new-session', icon: AddOutline },
+  { label: t('sessionManager.newFolder'), key: 'root-new-folder', icon: FolderOutline },
   { type: 'divider', key: 'd1' },
-  { label: t('sessionManager.importSessions'), key: 'root-import', icon: () => h(NIcon, { size: 14 }, { default: () => h(AddOutline) }) },
-  { label: t('sessionManager.exportSessions'), key: 'root-export', icon: () => h(NIcon, { size: 14 }, { default: () => h(AddOutline) }) },
+  { label: t('sessionManager.importSessions'), key: 'root-import', icon: AddOutline },
+  { label: t('sessionManager.exportSessions'), key: 'root-export', icon: AddOutline },
 ])
 
 function openRootContextMenu(e: MouseEvent) {
@@ -461,9 +495,9 @@ defineExpose({ renameSelected, deleteSelected })
 
 <template>
   <div class="session-manager">
-    <n-input v-model:value="searchQuery" size="tiny" :placeholder="t('sessionManager.searchPlaceholder')" clearable class="session-search-input">
-      <template #prefix><n-icon :size="14" :component="SearchOutline" /></template>
-    </n-input>
+    <FInput v-model:value="searchQuery" size="tiny" :placeholder="t('sessionManager.searchPlaceholder')" clearable class="session-search-input">
+      <template #prefix><FIcon :size="14" :component="SearchOutline" /></template>
+    </FInput>
     <div
       class="session-tree"
       :class="{ 'drop-root': dropRoot }"
@@ -473,7 +507,7 @@ defineExpose({ renameSelected, deleteSelected })
       @contextmenu="(e: MouseEvent) => openRootContextMenu(e)"
     >
       <div v-if="filteredList.length === 0" class="session-empty">
-        <n-empty :description="t('sessionManager.noSessions')" size="small" />
+        <FEmpty :description="t('sessionManager.noSessions')" size="small" />
       </div>
 
       <div
@@ -495,54 +529,45 @@ defineExpose({ renameSelected, deleteSelected })
         <div v-if="renamePath !== node.path" style="display:flex;align-items:center;gap:4px;flex:1;min-width:0">
           <div v-for="d in (node.depth || 0)" :key="d" class="indent-guide" :style="{ left: (d * 16 - 3) + 'px' }" :class="{ 'guide-hide': !node.ancestors?.[d - 1] }" />
           <div v-if="node.depth" class="indent-guide" :class="{ 'guide-last': node.last }" :style="{ left: ((node.depth || 0) * 16 - 3) + 'px' }" />
-          <n-icon v-if="node.isDir" :size="12" :component="ChevronForwardOutline" class="tree-icon" :class="{ rotated: node.expanded }" />
-          <n-icon v-else :size="14" :component="getProtocolIcon(node.protocol)" class="tree-icon" :style="{ color: getProtocolColor(node.protocol) }" />
+          <FIcon v-if="node.isDir" :size="12" :component="ChevronForwardOutline" class="tree-icon" :class="{ rotated: node.expanded }" />
+          <FIcon v-else :size="14" :component="getProtocolIcon(node.protocol)" class="tree-icon" :style="{ color: getProtocolColor(node.protocol) }" />
           <span class="node-name">{{ node.name }}</span>
         </div>
         <div v-else style="flex:1;min-width:0">
-          <n-input v-model:value="renameValue" size="tiny" class="rename-input" @keyup.enter="finishRename" @blur="finishRename" @click.stop />
+          <FInput v-model:value="renameValue" size="tiny" class="rename-input" @keyup.enter="finishRename" @blur="finishRename" @click.stop />
         </div>
-        <n-dropdown :options="getContextMenuOptions(node)" trigger="click" @select="(key: string) => handleContextAction(key, node)" placement="bottom-end">
-          <n-icon :size="14" :component="EllipsisVerticalOutline" class="node-more" @click.stop />
-        </n-dropdown>
+        <FMenu :options="getContextMenuOptions(node)" @select="(key: string) => handleContextAction(key, node)">
+          <FIcon :size="14" :component="EllipsisVerticalOutline" class="node-more" />
+        </FMenu>
       </div>
     </div>
 
-    <n-dropdown :show="ctxShow" :options="ctxOptions" :x="ctxX" :y="ctxY" placement="bottom-start" @select="handleCtxSelect" @clickoutside="ctxShow = false" />
+    <FContextMenu :show="ctxShow" :x="ctxX" :y="ctxY" :options="ctxOptions" @select="handleCtxSelect" @update:show="ctxShow = $event" />
 
-    <n-modal v-model:show="showConflict" :title="t('sessionManager.conflictTitle')" preset="dialog" :show-icon="false" :mask-closable="false" style="width: 400px">
-      <n-form label-placement="left">
-        <n-form-item :label="t('sessionManager.conflictLabel')">
-          <n-input v-model:value="conflictName" :placeholder="t('sessionManager.newNamePlaceholder')" @keyup.enter="handleRenameAndMove" />
-        </n-form-item>
-      </n-form>
+    <FModal v-model:show="showConflict" :title="t('sessionManager.conflictTitle')" width="400px" :mask-closable="false">
+      <div class="form-group">
+        <label class="form-label">{{ t('sessionManager.conflictLabel') }}</label>
+        <FInput v-model:value="conflictName" :placeholder="t('sessionManager.newNamePlaceholder')" @keyup.enter="handleRenameAndMove" />
+      </div>
       <template #action>
-        <n-button @click="cancelMove">{{ t('common.cancel') }}</n-button>
-        <n-button type="primary" :disabled="!canMove" @click="handleRenameAndMove">{{ t('sessionManager.move') }}</n-button>
+        <FButton @click="cancelMove">{{ t('common.cancel') }}</FButton>
+        <FButton type="primary" :disabled="!canMove" @click="handleRenameAndMove">{{ t('sessionManager.move') }}</FButton>
       </template>
-    </n-modal>
-    <n-modal v-model:show="showMeta" :title="t('sessionManager.metaTitle')" preset="dialog" :show-icon="false" style="width: 420px" :mask-closable="false">
-      <n-descriptions v-if="metaInfo" bordered :column="1" size="small" label-style="width:100px">
-        <n-descriptions-item :label="t('sessionManager.sessionName')">{{ metaInfo.name || '--' }}</n-descriptions-item>
-        <n-descriptions-item :label="t('sessionManager.type')">{{ metaInfo.protocol || '--' }}</n-descriptions-item>
-        <n-descriptions-item :label="metaInfo.protocol === 'serial' ? t('sessionManager.devicePath') : t('sessionManager.ipAddress')">{{ metaInfo.host || '--' }}</n-descriptions-item>
-        <n-descriptions-item :label="t('common.port')">{{ metaInfo.port || '--' }}</n-descriptions-item>
-        <n-descriptions-item v-if="metaInfo.username" :label="t('common.username')">{{ metaInfo.username }}</n-descriptions-item>
-        <n-descriptions-item :label="t('sessionManager.createdTime')">{{ metaInfo.created || '--' }}</n-descriptions-item>
-        <n-descriptions-item :label="t('sessionManager.updatedTime')">{{ metaInfo.updated || '--' }}</n-descriptions-item>
-      </n-descriptions>
-      <template #action><n-button @click="showMeta = false">{{ t('common.close') }}</n-button></template>
-    </n-modal>
-    <n-modal v-model:show="showDeleteConfirm" :title="t('sessionManager.deleteConfirmTitle')" preset="dialog" :show-icon="false" style="width: 420px" :closable="false" :mask-closable="false">
+    </FModal>
+    <FModal v-model:show="showMeta" :title="t('sessionManager.metaTitle')" width="420px" :mask-closable="false">
+      <FDescriptions v-if="metaInfo" :items="metaItems" />
+      <template #action><FButton @click="showMeta = false">{{ t('common.close') }}</FButton></template>
+    </FModal>
+    <FModal v-model:show="showDeleteConfirm" :title="t('sessionManager.deleteConfirmTitle')" width="420px" :closable="false" :mask-closable="false">
       <div style="font-size:14px">
         <p>{{ t('sessionManager.deleteConfirmMsg', { name: deleteTarget?.name }) }}</p>
         <p v-if="deleteTarget?.isDir" style="margin-top:8px;color:var(--danger-color);font-size:12px">{{ t('sessionManager.deleteFolderWarn') }}</p>
       </div>
       <template #action>
-        <n-button @click="cancelDelete">{{ t('common.cancel') }}</n-button>
-        <n-button type="error" @click="executeDelete">{{ t('sessionManager.confirmDelete') }}</n-button>
+        <FButton @click="cancelDelete">{{ t('common.cancel') }}</FButton>
+        <FButton type="error" @click="executeDelete">{{ t('common.confirmDelete') }}</FButton>
       </template>
-    </n-modal>
+    </FModal>
   </div>
 </template>
 
@@ -551,7 +576,6 @@ defineExpose({ renameSelected, deleteSelected })
 .session-title { font-size: 11px; font-weight: 600; color: var(--text-color); text-transform: uppercase; letter-spacing: 0.8px; }
 .header-actions { display: flex; gap: 2px; }
 .session-search-input { flex-shrink: 0; width: 98%; align-self: center; }
-.session-search-input :deep(.n-input) { border-radius: 0; }
 .session-tree { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 2px 0; }
 .session-empty { height: 100%; display: flex; align-items: center; justify-content: center; }
 .tree-node { display: flex; align-items: center; gap: 4px; height: 24px; cursor: pointer; transition: background 0.1s; user-select: none; position: relative; }
@@ -565,11 +589,12 @@ defineExpose({ renameSelected, deleteSelected })
 .indent-guide.guide-hide { border-color: transparent; }
 .indent-guide.guide-last { bottom: 50%; }
 .tree-icon { flex-shrink: 0; width: 16px; text-align: center; }
-.arrow-icon { color: #888; transition: transform 0.15s ease; }
+.arrow-icon { color: var(--icon-color); transition: transform 0.15s ease; }
 .rotated { transform: rotate(90deg); }
 .node-name { flex: 1; min-width: 0; font-size: 13px; color: var(--text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
-.node-more { flex-shrink: 0; opacity: 0; color: #888; transition: opacity 0.15s; cursor: pointer; margin-right: 4px; }
+.node-more { flex-shrink: 0; opacity: 0; color: var(--icon-color); transition: opacity 0.15s; cursor: pointer; margin-right: 4px; }
 .tree-node:hover .node-more { opacity: 0.6; }
 .node-more:hover { opacity: 1 !important; }
-.rename-input :deep(.n-input__input) { height: 20px; font-size: 12px; text-align: left; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-label { font-size: 13px; color: var(--text-color); }
 </style>

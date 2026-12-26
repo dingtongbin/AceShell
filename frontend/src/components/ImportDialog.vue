@@ -1,9 +1,16 @@
 <script setup lang="ts">
 import { ref, watch, computed } from 'vue'
-import { NModal, NButton, NInput, NIcon, NSelect, NCheckbox, NScrollbar, useMessage } from 'naive-ui'
 import { ChevronForwardOutline, DocumentLockOutline } from '@vicons/ionicons5'
 import { GetImportTree, ImportSessions, PickImportFile, GetImportPackageTree, GetImportPackageKeys } from '../../bindings/changeme/internal/services/sessionfileservice.js'
 import { useI18n } from 'vue-i18n'
+import { useMessage } from '../composables/useMessage'
+import FModal from './fluent/FModal.vue'
+import FButton from './fluent/FButton.vue'
+import FInput from './fluent/FInput.vue'
+import FIcon from './fluent/FIcon.vue'
+import FSelect from './fluent/FSelect.vue'
+import FCheckbox from './fluent/FCheckbox.vue'
+import FScrollbar from './fluent/FScrollbar.vue'
 
 interface TreeNode {
   name: string; path: string; isDir: boolean
@@ -368,17 +375,17 @@ function confirmClose() {
 </script>
 
 <template>
-  <n-modal :show="props.show" :title="t('importDialog.title')" preset="dialog" :show-icon="false" :mask-closable="false" style="width: 720px; max-width: 94vw" @update:show="(v) => { if (!v) handleCloseAsk() }">
+  <FModal :show="props.show" :title="t('importDialog.title')" width="720px" :mask-closable="false" @update:show="(v) => { if (!v) handleCloseAsk() }">
     <div class="import-head">
       <div class="head-col">
         <div class="head-col-title">{{ t('importDialog.fileTitle') }}</div>
         <div class="file-drop-zone" :class="{ 'has-file': !!filePath }" @click="pickFile" @drop="onDrop" @dragover="onDragOver">
           <template v-if="!filePath">
-            <n-icon :size="22" :component="DocumentLockOutline" style="color:#888" />
+            <FIcon :size="22" :component="DocumentLockOutline" style="color:var(--icon-color)" />
             <span class="drop-text">{{ t('importDialog.pickHint') }}</span>
           </template>
           <template v-else>
-            <n-icon :size="18" :component="DocumentLockOutline" style="color:var(--primary-color)" />
+            <FIcon :size="18" :component="DocumentLockOutline" style="color:var(--primary-color)" />
             <span class="file-name">{{ fileName }}</span>
           </template>
         </div>
@@ -386,16 +393,16 @@ function confirmClose() {
       <div class="head-col head-right">
         <div class="head-col-title-row">
           <span class="head-col-title">{{ t('importDialog.passwordTitle') }}</span>
-          <n-button size="small" type="primary" ghost :disabled="!hasFile || !pwValid" :loading="parsing" @click="manualParse">{{ t('importDialog.confirmParse') }}</n-button>
+          <FButton size="small" type="primary" ghost :disabled="!hasFile || !pwValid" :loading="parsing" @click="manualParse">{{ t('importDialog.confirmParse') }}</FButton>
         </div>
-        <n-input v-model:value="password" type="password" show-password-on="click" size="small" :placeholder="t('importDialog.passwordPlaceholder')" :disabled="!hasFile" @keyup.enter="manualParse" />
+        <FInput v-model:value="password" type="password" show-password-on="click" size="small" :placeholder="t('importDialog.passwordPlaceholder')" :disabled="!hasFile" @keyup.enter="manualParse" />
       </div>
     </div>
 
     <div class="tree-panes">
       <div class="tree-pane">
         <div class="tree-pane-title">{{ t('importDialog.pkgTreeTitle') }}</div>
-        <n-scrollbar style="height: 220px" class="tree-scroller">
+        <FScrollbar style="height: 220px" class="tree-scroller">
           <div v-if="pkgFlat.length > 0" class="tree">
             <div
               v-for="n in pkgFlat"
@@ -405,10 +412,10 @@ function confirmClose() {
               @click="n.isDir && togglePkgExpand(n)"
             >
               <span class="chevron" :class="{ empty: !n.isDir }" @click.stop="togglePkgExpand(n)">
-                <n-icon v-if="n.isDir" :size="12" :component="ChevronForwardOutline" class="chevron-arrow" :class="{ rotated: n.expanded }" style="color:#888" />
+                <FIcon v-if="n.isDir" :size="12" :component="ChevronForwardOutline" class="chevron-arrow" :class="{ rotated: n.expanded }" style="color:var(--icon-color)" />
               </span>
               <span @click.stop>
-                <n-checkbox :checked="!!n.checked" :indeterminate="n.indeterminate" @update:checked="(v: boolean) => setPkgCheck(n, v)" />
+                <FCheckbox :checked="!!n.checked" :indeterminate="n.indeterminate" @update:checked="(v: boolean) => setPkgCheck(n, v)" />
               </span>
               <span class="tree-name" :class="{ file: !n.isDir }">{{ n.name }}</span>
             </div>
@@ -417,11 +424,11 @@ function confirmClose() {
           <div v-else-if="!hasFile" class="tree-tip">{{ t('importDialog.tipSelectFile') }}</div>
           <div v-else-if="parsing" class="tree-tip">{{ t('importDialog.tipParsing') }}</div>
           <div v-else class="tree-tip">{{ t('importDialog.tipClickConfirm') }}</div>
-        </n-scrollbar>
+        </FScrollbar>
       </div>
       <div class="tree-pane">
         <div class="tree-pane-title">{{ t('importDialog.localTreeTitle') }}</div>
-        <n-scrollbar style="height: 220px" class="tree-scroller">
+        <FScrollbar style="height: 220px" class="tree-scroller">
           <div class="tree">
             <div
               v-for="n in localFlat"
@@ -432,14 +439,14 @@ function confirmClose() {
               @click="handleLocalRowClick(n)"
             >
               <span class="chevron" @click.stop="toggleLocalExpand(n)">
-                <n-icon :size="12" :component="ChevronForwardOutline" class="chevron-arrow" :class="{ rotated: n.expanded }" style="color:#888" />
+                <FIcon :size="12" :component="ChevronForwardOutline" class="chevron-arrow" :class="{ rotated: n.expanded }" style="color:var(--icon-color)" />
               </span>
               <span class="tree-name">{{ n.name }}</span>
             </div>
           </div>
           <div v-if="!localLoaded" class="tree-tip">{{ t('importDialog.loading') }}</div>
           <div v-else-if="localFlat.length <= 1" class="tree-tip">{{ t('importDialog.tipNoLocal') }}</div>
-        </n-scrollbar>
+        </FScrollbar>
       </div>
     </div>
 
@@ -453,20 +460,20 @@ function confirmClose() {
     </div>
 
     <div class="bottom-row">
-      <n-select v-model:value="overwrite" :disabled="!hasFile" size="small" style="width: 260px"
+      <FSelect v-model:value="overwrite" :disabled="!hasFile" size="small" style="width: 260px"
         :options="overwriteOptions" />
       <div style="flex:1" />
-      <n-button type="primary" size="small" :loading="importing"
+      <FButton type="primary" size="small" :loading="importing"
         :disabled="!hasFile || !pwValid || !hasPkgSelection"
-        @click="openConfirm">{{ t('importDialog.import') }}</n-button>
+        @click="openConfirm">{{ t('importDialog.import') }}</FButton>
     </div>
-  </n-modal>
+  </FModal>
 
   <!-- 二次确认:重排后的选中包内树 + 导入目标 -->
-  <n-modal v-model:show="showConfirm" :title="t('importDialog.confirmTitle')" preset="dialog" :show-icon="false" style="width: 460px" :closable="false" :mask-closable="false">
+  <FModal v-model:show="showConfirm" :title="t('importDialog.confirmTitle')" width="460px" :closable="false" :mask-closable="false">
     <div class="confirm-target">{{ t('importDialog.confirmTarget') }}<b>{{ selectedPath ? '/' + selectedPath : t('importDialog.sessionRoot') }}</b></div>
     <div class="confirm-tree-title">{{ t('importDialog.confirmTreeTitle') }}</div>
-    <n-scrollbar style="height: 220px" class="tree-scroller">
+    <FScrollbar style="height: 220px" class="tree-scroller">
       <div v-if="confirmFlat.length > 0" class="tree">
         <div
           v-for="n in confirmFlat"
@@ -475,28 +482,28 @@ function confirmClose() {
           :style="{ paddingLeft: (8 + (n.depth || 0) * 18) + 'px' }"
         >
           <span class="chevron" :class="{ empty: !n.isDir || !n.children?.length }">
-            <n-icon v-if="n.isDir" :size="12" :component="ChevronForwardOutline" :class="{ rotated: n.expanded }" style="color:#888" />
+            <FIcon v-if="n.isDir" :size="12" :component="ChevronForwardOutline" :class="{ rotated: n.expanded }" style="color:var(--icon-color)" />
           </span>
           <span class="tree-name" :class="{ file: !n.isDir }">{{ n.name }}</span>
           <span v-if="n.path.startsWith('keys/')" class="key-badge">{{ t('importDialog.keyBadge') }}</span>
         </div>
       </div>
       <div v-else class="tree-tip">{{ t('importDialog.tipNoSelection') }}</div>
-    </n-scrollbar>
+    </FScrollbar>
     <template #action>
-      <n-button @click="showConfirm = false">{{ t('common.cancel') }}</n-button>
-      <n-button type="primary" :loading="importing" @click="doImport">{{ t('importDialog.confirmImport') }}</n-button>
+      <FButton @click="showConfirm = false">{{ t('common.cancel') }}</FButton>
+      <FButton type="primary" :loading="importing" @click="doImport">{{ t('importDialog.confirmImport') }}</FButton>
     </template>
-  </n-modal>
+  </FModal>
 
   <!-- 关闭询问 -->
-  <n-modal v-model:show="showCloseAsk" :title="t('importDialog.closeAskTitle')" preset="dialog" :show-icon="false" style="width: 380px" :closable="false" :mask-closable="false">
+  <FModal v-model:show="showCloseAsk" :title="t('importDialog.closeAskTitle')" width="380px" :closable="false" :mask-closable="false">
     <div>{{ t('importDialog.closeAskMsg') }}</div>
     <template #action>
-      <n-button @click="showCloseAsk = false">{{ t('common.cancel') }}</n-button>
-      <n-button type="primary" @click="confirmClose">{{ t('importDialog.confirmClose') }}</n-button>
+      <FButton @click="showCloseAsk = false">{{ t('common.cancel') }}</FButton>
+      <FButton type="primary" @click="confirmClose">{{ t('importDialog.confirmClose') }}</FButton>
     </template>
-  </n-modal>
+  </FModal>
 </template>
 
 <style scoped>

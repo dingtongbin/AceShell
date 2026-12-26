@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ref, watch, onMounted, computed } from 'vue'
-import { NButton, NSelect, NScrollbar } from 'naive-ui'
+import FButton from './fluent/FButton.vue'
+import FSelect from './fluent/FSelect.vue'
+import FScrollbar from './fluent/FScrollbar.vue'
 import { ListPorts } from '../../bindings/changeme/internal/services/serialservice.js'
 import { GetConfig, SetSerialConfig } from '../../bindings/changeme/internal/services/configservice.js'
 import { useI18n } from 'vue-i18n'
@@ -82,32 +84,32 @@ onMounted(async () => {
 </script>
 
 <template>
-  <n-scrollbar style="max-height: 100%">
+  <FScrollbar style="max-height: 100%">
     <div class="serial-fields">
       <div class="sm-row">
         <label class="sm-label">{{ t('common.port') }}</label>
-        <n-select size="tiny" v-model:value="portName" :options="ports.map(p => ({ label: p, value: p }))" :placeholder="t('serialManager.detecting')" @focus="refreshPorts" style="flex: 1" />
-        <n-button size="tiny" @click="refreshPorts">{{ t('common.refresh') }}</n-button>
+        <FSelect size="tiny" v-model:value="portName" :options="ports.map(p => ({ label: p, value: p }))" :placeholder="t('serialManager.detecting')" @focus="refreshPorts" style="flex: 1" />
+        <FButton size="tiny" @click="refreshPorts">{{ t('common.refresh') }}</FButton>
       </div>
       <div class="sm-row">
         <label class="sm-label">{{ t('serialManager.baudRate') }}</label>
-        <n-select size="tiny" v-model:value="baudRate" :options="baudOptions" style="flex: 1" />
+        <FSelect size="tiny" v-model:value="baudRate" :options="baudOptions" style="flex: 1" />
       </div>
       <div class="sm-row">
         <label class="sm-label">{{ t('serialManager.dataBits') }}</label>
-        <n-select size="tiny" v-model:value="dataBits" :options="dataBitsOptions" style="flex: 1" />
+        <FSelect size="tiny" v-model:value="dataBits" :options="dataBitsOptions" style="flex: 1" />
       </div>
       <div class="sm-row">
         <label class="sm-label">{{ t('serialManager.stopBits') }}</label>
-        <n-select size="tiny" v-model:value="stopBits" :options="stopBitsOptions" style="flex: 1" />
+        <FSelect size="tiny" v-model:value="stopBits" :options="stopBitsOptions" style="flex: 1" />
       </div>
       <div class="sm-row">
         <label class="sm-label">{{ t('serialManager.parity') }}</label>
-        <n-select size="tiny" v-model:value="parity" :options="parityOptions" style="flex: 1" />
+        <FSelect size="tiny" v-model:value="parity" :options="parityOptions" style="flex: 1" />
       </div>
-      <n-button size="tiny" type="primary" :disabled="!portName" @click="handleConnect" class="sm-connect-btn">{{ t('common.connect') }}</n-button>
+      <FButton size="tiny" type="primary" :disabled="!portName" @click="handleConnect" class="sm-connect-btn">{{ t('common.connect') }}</FButton>
     </div>
-  </n-scrollbar>
+  </FScrollbar>
 </template>
 
 <style scoped>
